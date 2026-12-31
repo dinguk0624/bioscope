@@ -1,0 +1,14 @@
+services:
+  bioscope:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/dinguk0624/bioscope:latest
+    container_name: bioscope
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    command: ["--host", "0.0.0.0", "--port", "8080", "--no-open"]
+    # Optional on Linux hosts: mount DMI/SMBIOS tables read-only for real firmware data
+    # volumes:
+    #   - /sys/firmware/dmi/tables:/sys/firmware/dmi/tables:ro

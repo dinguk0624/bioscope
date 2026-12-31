@@ -60,6 +60,18 @@ cd bioscope
 cargo run --release
 ```
 
+### 3. Run with Docker
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/dinguk0624/bioscope:latest
+```
+
+Or build and start locally with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
 ### CLI Flags
 
 ```text

@@ -1,0 +1,9 @@
+target/
+.git/
+.github/
+assets/
+*.md
+LICENSE
+docker-compose.yml
+.DS_Store
+Thumbs.db
