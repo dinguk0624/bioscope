@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic" data-crt="off">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIOScope — Browser BIOS / UEFI Setup Utility</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Optional CRT Scanline Overlay -->
+  <div id="crt-overlay" class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Authentic POST Boot Screen -->
+  <div id="post-screen" class="post-screen" aria-live="polite">
+    <div class="post-inner">
+      <div class="post-header">
+        <div>
+          <div class="post-brand">BIOScope Modular UEFI / BIOS Interface v0.2.0</div>
+          <div class="post-sub">Copyright (C) 2026 BIOScope Open-Source Project</div>
+        </div>
+        <div class="post-badge">ENERGY STAR<br><span>BIOS/UEFI</span></div>
+      </div>
+      <div id="post-log" class="post-log"></div>
+      <div class="post-footer">
+        <span>Press <strong>DEL</strong>, <strong>F2</strong>, or click anywhere to enter SETUP immediately...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main BIOS / UEFI Shell -->
+  <div id="bios-shell" class="bios-shell hidden">
+    <!-- Top Title Bar -->
+    <header class="bios-topbar">
+      <div class="topbar-left">
+        <span class="topbar-title">BIOScope Setup Utility</span>
+        <span id="bios-vendor-badge" class="topbar-meta">Scanning Host Firmware...</span>
+      </div>
+      <div class="topbar-right">
+        <span id="source-badge" class="status-pill status-demo">SCANNING</span>
+        <span id="scan-time-badge" class="status-pill status-sandbox" title="Actual host hardware scan duration">-- ms</span>
+        <span id="live-clock" class="topbar-clock">--:--:--</span>
+        <button id="audio-toggle-btn" type="button" class="topbar-btn" title="Press F6 to toggle BIOS POST/Menu speaker audio">
+          F6: Audio ON
+        </button>
+        <button id="crt-toggle-btn" type="button" class="topbar-btn" title="Press F8 to toggle retro CRT scanlines">
+          F8: CRT OFF
+        </button>
+        <button id="theme-toggle-btn" type="button" class="topbar-btn" title="Press F7 to cycle OEM BIOS / UEFI skins">
+          F7: Classic BIOS
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="bios-tabs" aria-label="BIOS Sections">
+      <button type="button" class="bios-tab active" data-tab="main">Main</button>
+      <button type="button" class="bios-tab" data-tab="audit">Audit</button>
+      <button type="button" class="bios-tab" data-tab="board">Board Map</button>
+      <button type="button" class="bios-tab" data-tab="advanced">Advanced</button>
+      <button type="button" class="bios-tab" data-tab="monitor">Monitor</button>
+      <button type="button" class="bios-tab" data-tab="boot">Boot</button>
+      <button type="button" class="bios-tab" data-tab="security">Security</button>
+      <button type="button" class="bios-tab" data-tab="smbios">SMBIOS / Hex</button>
+      <button type="button" class="bios-tab" data-tab="diff">Snapshot Diff</button>
+      <button type="button" class="bios-tab" data-tab="exit">Save &amp; Exit</button>
+    </nav>
+
+    <!-- Main Workspace: Left Content + Right Item Help & Quick Telemetry -->
+    <main class="bios-workspace">
+      <section class="bios-main-panel" aria-label="BIOS Configuration Panel">
+        <div id="panel-content" class="panel-content"></div>
+      </section>
+
+      <aside class="bios-side-panel" aria-label="Item Specific Help and Hardware Summary">
+        <div class="side-block">
+          <div class="side-block-title">Item Specific Help</div>
+          <div id="help-title" class="help-title">System Overview</div>
+          <p id="help-description" class="help-description">
+            Use arrow keys or mouse to explore your real scanned hardware, firmware audit, motherboard map, Q-Fan curve, SMBIOS hex dumps, and snapshot diff.
+          </p>
+        </div>
+
+        <div class="side-block telemetry-mini">
+          <div class="side-block-title">Live Hardware Telemetry</div>
+          <div id="side-sensor-source" class="sensor-source-tag">Sensors: --</div>
+          <div class="mini-grid">
+            <div class="mini-stat">
+              <span class="mini-label">CPU Temp</span>
+              <strong id="side-cpu-temp" class="mini-value">--.- °C</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">CPU Load</span>
+              <strong id="side-cpu-load" class="mini-value">--.- %</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">CPU Fan</span>
+              <strong id="side-cpu-fan" class="mini-value">---- RPM</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">VCore</span>
+              <strong id="side-vcore" class="mini-value">-.--- V</strong>
+            </div>
+          </div>
+          <div class="mini-bar-wrap">
+            <div class="mini-bar-header">
+              <span>Memory Usage</span>
+              <span id="side-mem-text">-- / -- GB</span>
+            </div>
+            <div class="mini-bar-track">
+              <div id="side-mem-fill" class="mini-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-block">
+          <div class="side-block-title">Health &amp; Sandbox Status</div>
+          <div id="side-audit-mini" class="changes-counter">Firmware Grade: --</div>
+          <div id="changes-counter" class="changes-counter" style="margin-top:4px;opacity:0.85;">0 modified settings</div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Keyboard Legend Bar -->
+    <footer class="bios-footer">
+      <div class="key-hints">
+        <span><kbd>←</kbd><kbd>→</kbd> Screen</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd> Item</span>
+        <span><kbd>Enter</kbd> Select</span>
+        <span><kbd>+</kbd><kbd>-</kbd> Option</span>
+        <button type="button" class="footer-action" id="btn-help"><kbd>F1</kbd> Help</button>
+        <button type="button" class="footer-action" id="btn-audio"><kbd>F6</kbd> Audio</button>
+        <button type="button" class="footer-action" id="btn-theme"><kbd>F7</kbd> Skin</button>
+        <button type="button" class="footer-action" id="btn-crt"><kbd>F8</kbd> CRT</button>
+        <button type="button" class="footer-action" id="btn-defaults"><kbd>F9</kbd> Defaults</button>
+        <button type="button" class="footer-action" id="btn-save"><kbd>F10</kbd> Save</button>
+      </div>
+      <div class="footer-right">
+        <button type="button" class="footer-action" id="btn-refresh">Re-Scan Host</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Native Modal Dialog: Option Picker / Confirmation / Help -->
+  <dialog id="bios-modal" aria-labelledby="modal-title" closedby="any">
+    <div class="modal-frame">
+      <h1 id="modal-title" class="modal-title">BIOS Dialog</h1>
+      <div id="modal-body" class="modal-body"></div>
+      <form method="dialog" id="modal-actions" class="modal-actions">
+        <button type="submit" value="cancel" class="modal-btn" autofocus>Close</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

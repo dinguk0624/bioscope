@@ -1,0 +1,24 @@
+[package]
+name = "bioscope"
+version = "0.2.0"
+edition = "2024"
+description = "Inspect your Windows BIOS/UEFI & hardware in a realistic interactive browser BIOS/UEFI interface."
+license = "MIT"
+repository = "https://github.com/dinguk0624/bioscope"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.33"
+smbios-lib = "0.9"
+clap = { version = "4", features = ["derive"] }
+chrono = { version = "0.4", features = ["serde"] }
+open = "5"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
