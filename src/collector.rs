@@ -574,7 +574,7 @@ fn scan_hardware_devices(storage: &[StorageDevice], networks: &Networks) -> Vec<
         }
     }
 
-    let mut devices = Vec::new();
+    let mut devices: Vec<HardwareDevice> = Vec::new();
 
     #[cfg(target_os = "linux")]
     {
