@@ -1,21 +1,32 @@
-// BIOScope v0.2.0 Frontend — Interactive Browser BIOS / UEFI Setup Utility
+// BIOScope Frontend — Apple-Inspired Firmware & Hardware Inspector
 // Real host scanning via local Rust BIOScope Agent (/api/system, /api/refresh, /api/reboot-uefi, /ws/telemetry)
 // Features:
 //  1. Automated Firmware & Gaming Readiness Audit (A+..D)
-//  2. Interactive "Board Explorer" SVG Motherboard Map
-//  3. Web Audio POST Buzzer & Retro Menu Beeps (F6)
-//  4. Draggable Interactive Q-Fan Curve Editor
-//  5. 5 OEM BIOS/UEFI Themes (F7) + Retro CRT Scanlines (F8)
+//  2. Interactive "Board Explorer" Space-Black Logic Board Schematic
+//  3. Web Audio PC Speaker / Chime (F6)
+//  4. Draggable Interactive Q-Fan PWM Curve Editor
+//  5. Apple Dark (Default), Apple Light, and Classic 1998 BIOS Themes (F7) + CRT Overlay (F8)
 //  6. BIOS Snapshot Diff (Before/After) + Safe Restart to Real Windows UEFI
 
 const TABS = ["main", "audit", "board", "advanced", "monitor", "boot", "security", "smbios", "diff", "exit"];
 
+const TAB_TITLES = {
+  main: "System & BIOS",
+  audit: "Health Audit",
+  board: "Board Explorer",
+  advanced: "Advanced Configuration",
+  monitor: "Thermal & Fans",
+  boot: "Startup & Boot",
+  security: "Security & Firmware Trust",
+  smbios: "SMBIOS & Raw Hex",
+  diff: "Snapshot Diff",
+  exit: "Save & Restart"
+};
+
 const THEMES = [
-  { id: "classic", label: "Classic BIOS" },
-  { id: "uefi", label: "Modern UEFI" },
-  { id: "rog", label: "ASUS ROG" },
-  { id: "msi", label: "MSI Click" },
-  { id: "thinkpad", label: "ThinkPad" }
+  { id: "apple-dark", label: "Apple Dark" },
+  { id: "apple-light", label: "Apple Light" },
+  { id: "classic", label: "Classic BIOS" }
 ];
 
 const FAN_PRESETS = {
@@ -62,7 +73,7 @@ const DEMO_SNAPSHOT = {
   source_mode: "demo",
   scan_duration_ms: 18,
   platform: "windows (static demo)",
-  hostname: "DESKTOP-ROG-LAB",
+  hostname: "WORKSTATION-PRO",
   os_name: "Windows 11 Pro 24H2",
   collected_at: new Date().toISOString(),
   bios: {
@@ -116,7 +127,7 @@ const DEMO_SNAPSHOT = {
     { category: "Storage", slot: "M.2_1 (PCIe 4.0 x4)", name: "Samsung SSD 990 PRO 2TB", vendor: "Samsung Electronics", details: "NVMe 2.0 • 1863.0 GB", status: "Healthy" },
     { category: "Storage", slot: "M.2_2 (PCIe 4.0 x4)", name: "WD_BLACK SN850X 1TB", vendor: "Western Digital", details: "NVMe 1.4 • 931.5 GB", status: "Healthy" },
     { category: "Network", slot: "Rear I/O LAN", name: "Intel Ethernet Controller I225-V 2.5GbE", vendor: "Intel Corporation", details: "MAC A8:A1:59:D2:04:1B • 2500 Mbps", status: "Connected" },
-    { category: "Audio", slot: "Onboard ALC4080", name: "ROG SupremeFX 7.1 HD Audio", vendor: "Realtek Semiconductor", details: "32-bit / 384 kHz DAC", status: "OK" }
+    { category: "Audio", slot: "Onboard ALC4080", name: "SupremeFX 7.1 HD Audio", vendor: "Realtek Semiconductor", details: "32-bit / 384 kHz DAC", status: "OK" }
   ],
   boot_order: [
     { id: "{bootmgr}", label: "Windows Boot Manager (Samsung SSD 990 PRO 2TB)", device_path: "\\EFI\\Microsoft\\Boot\\bootmgfw.efi", active: true, order: 1 },
@@ -207,74 +218,74 @@ const DEMO_SNAPSHOT = {
 
 const SETTING_DEFS = {
   xmp_profile: {
-    label: "Memory Overclock Profile (XMP / EXPO)",
+    label: "Memory Profile (XMP / EXPO)",
     options: ["Disabled (JEDEC)", "Auto", "Profile 1 (Enabled)", "EXPO I (DDR5-6000)", "EXPO II (Tight Timings)"],
-    help: "Loads factory-tested high-speed memory frequency and timings stored in the DIMM SPD chip."
+    help: "Loads factory-validated high-speed memory frequency and timings from the DIMM SPD chip."
   },
   virtualization_enabled: {
     label: "CPU Virtualization (SVM / Intel VT-x)",
     options: [true, false],
-    help: "Enables hardware-assisted virtualization required for WSL2, Hyper-V, Docker, VirtualBox, and QEMU."
+    help: "Enables hardware-assisted virtualization for WSL2, Hyper-V, Docker, VirtualBox, and QEMU."
   },
   above_4g_decoding: {
     label: "Above 4G Decoding",
     options: [true, false],
-    help: "Allows 64-bit PCIe devices (modern GPUs and NVMe adapters) to be decoded in address space above 4 GB."
+    help: "Allows 64-bit PCIe devices (modern GPUs and NVMe adapters) to be decoded above 4 GB address space."
   },
   resizable_bar: {
-    label: "Re-Size BAR Support (Smart Access Memory)",
+    label: "Resizable BAR (Smart Access Memory)",
     options: [true, false],
-    help: "Allows the CPU to access the entire GPU framebuffer at once, improving frame rates in supported titles."
+    help: "Allows the CPU to address the full GPU VRAM framebuffer directly."
   },
   sata_mode: {
-    label: "SATA Mode Selection",
+    label: "SATA Controller Mode",
     options: ["AHCI", "RAID"],
     help: "Configures onboard SATA controller mode. AHCI is standard for individual SSD/HDD drives."
   },
   wake_on_lan: {
-    label: "Power On By PCI-E / Wake-on-LAN",
+    label: "Wake-on-LAN (PCIe Power On)",
     options: [false, true],
-    help: "Allows the computer to wake from S5 soft-off state when receiving a network Magic Packet."
+    help: "Allows the system to wake from soft-off state upon receiving a network Magic Packet."
   },
   power_on_ac_loss: {
-    label: "Restore AC Power Loss",
+    label: "Restore After AC Power Loss",
     options: ["Power Off", "Power On", "Last State"],
-    help: "Defines system behavior when AC power returns after an unexpected power outage."
+    help: "Defines system behavior when AC power is restored after an outage."
   },
   numlock_state: {
     label: "Bootup NumLock State",
     options: ["On", "Off"],
-    help: "Selects whether the keyboard NumLock key is enabled automatically during system boot."
+    help: "Controls whether keyboard NumLock is active automatically at startup."
   },
   fan_profile: {
-    label: "Q-Fan / Thermal Profile",
+    label: "Q-Fan Thermal Profile",
     options: ["Silent", "Standard", "Turbo", "Full Speed"],
-    help: "Controls the PWM fan curve for CPU and chassis fans based on real-time thermal sensor feedback."
+    help: "Controls the PWM fan curve for CPU and chassis fans based on live temperature telemetry."
   },
   fast_boot: {
     label: "Fast Boot",
     options: [true, false],
-    help: "Skips selected hardware POST checks to reduce cold boot time into Windows."
+    help: "Skips selected POST checks to shorten cold boot time into Windows."
   },
   boot_logo_display: {
     label: "Full Screen Boot Logo",
     options: ["Auto", "Disabled (Show POST)", "Enabled"],
-    help: "Displays motherboard splash logo instead of verbose POST hardware detection messages."
+    help: "Displays motherboard splash artwork instead of verbose POST messages."
   },
   secure_boot_enabled: {
     label: "Secure Boot State (Sandbox)",
     options: [true, false],
-    help: "Verifies digital signatures of UEFI bootloaders before OS launch to block rootkits and bootkits."
+    help: "Verifies digital signatures of UEFI bootloaders before OS launch."
   },
   tpm_enabled: {
     label: "TPM 2.0 Security Device (fTPM / PTT)",
     options: [true, false],
-    help: "Trusted Platform Module required for Windows 11, BitLocker disk encryption, and Windows Hello."
+    help: "Trusted Platform Module required for Windows 11, BitLocker, and Windows Hello."
   }
 };
 
 // ==========================================================================
-// Web Audio API PC Speaker / POST Buzzer Engine (Zero External Audio Files)
+// Web Audio API Speaker (Subtle macOS-style chime + optional Classic POST beep)
 // ==========================================================================
 class BiosSpeaker {
   constructor() {
@@ -294,7 +305,7 @@ class BiosSpeaker {
     return this.ctx;
   }
 
-  tone(freq, durationMs, volume = 0.045, type = "square") {
+  tone(freq, durationMs, volume = 0.03, type = "sine") {
     const ctx = this.ensureContext();
     if (!ctx) return;
     try {
@@ -307,23 +318,30 @@ class BiosSpeaker {
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + durationMs / 1000 + 0.01);
+      osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
     } catch {
-      // ignore autoplay block before user interaction
+      // autoplay blocked before user gesture
     }
   }
 
   postBeep() {
-    this.tone(880, 145, 0.05, "square");
+    if (state.theme === "classic") {
+      this.tone(880, 140, 0.045, "square");
+    } else {
+      // Warm Apple-inspired startup harmonic chime
+      this.tone(261.63, 420, 0.022, "sine");
+      this.tone(329.63, 420, 0.018, "sine");
+      this.tone(392.0, 480, 0.016, "sine");
+    }
   }
 
   tick() {
-    this.tone(1320, 16, 0.02, "square");
+    this.tone(state.theme === "classic" ? 1320 : 960, 14, 0.014, state.theme === "classic" ? "square" : "sine");
   }
 
   confirm() {
-    this.tone(740, 45, 0.035, "square");
-    setTimeout(() => this.tone(1046, 75, 0.035, "square"), 55);
+    this.tone(660, 45, 0.022, "sine");
+    setTimeout(() => this.tone(880, 75, 0.022, "sine"), 55);
   }
 
   toggle() {
@@ -336,6 +354,9 @@ class BiosSpeaker {
 
 const speaker = new BiosSpeaker();
 
+const savedTheme = localStorage.getItem("bioscope-theme");
+const initialTheme = THEMES.some((t) => t.id === savedTheme) ? savedTheme : "apple-dark";
+
 const state = {
   snapshot: null,
   originalSettings: null,
@@ -343,7 +364,7 @@ const state = {
   bootOrder: [],
   activeTab: "main",
   selectedIndex: 0,
-  theme: localStorage.getItem("bioscope-theme") || "classic",
+  theme: initialTheme,
   crt: localStorage.getItem("bioscope-crt") === "on",
   telemetry: null,
   tempHistory: [],
@@ -352,7 +373,7 @@ const state = {
   selectedBoardZone: "cpu",
   fanCurve: structuredClone(FAN_PRESETS.Standard),
   diffBaseline: null,
-  diffTarget: null, // null means "Current Live Scan"
+  diffTarget: null,
   postDismissed: false,
   ws: null,
   fallbackTimer: null
@@ -361,8 +382,10 @@ const state = {
 // DOM references
 const postScreen = document.getElementById("post-screen");
 const postLog = document.getElementById("post-log");
+const postProgressFill = document.getElementById("post-progress-fill");
 const biosShell = document.getElementById("bios-shell");
 const panelContent = document.getElementById("panel-content");
+const pageTitle = document.getElementById("page-title");
 const helpTitle = document.getElementById("help-title");
 const helpDescription = document.getElementById("help-description");
 const biosModal = document.getElementById("bios-modal");
@@ -390,14 +413,14 @@ biosModal.addEventListener("close", () => {
 });
 
 // ==========================================================================
-// Theme Pack (5 OEM Skins), CRT Overlay, Audio Controls
+// Theme, CRT, Audio Controls
 // ==========================================================================
 function applyTheme(themeId) {
   const entry = THEMES.find((x) => x.id === themeId) || THEMES[0];
   state.theme = entry.id;
   document.documentElement.setAttribute("data-theme", entry.id);
   localStorage.setItem("bioscope-theme", entry.id);
-  document.getElementById("theme-toggle-btn").textContent = `F7: ${entry.label}`;
+  document.getElementById("theme-toggle-btn").textContent = entry.label;
   if (state.activeTab === "monitor") {
     drawTempSparkline();
     drawFanCurveSvg();
@@ -415,7 +438,7 @@ function applyCrt(enabled) {
   state.crt = enabled;
   document.documentElement.setAttribute("data-crt", enabled ? "on" : "off");
   localStorage.setItem("bioscope-crt", enabled ? "on" : "off");
-  document.getElementById("crt-toggle-btn").textContent = enabled ? "F8: CRT ON" : "F8: CRT OFF";
+  document.getElementById("crt-toggle-btn").textContent = enabled ? "CRT On" : "CRT Off";
 }
 
 function toggleCrt() {
@@ -424,7 +447,7 @@ function toggleCrt() {
 }
 
 function updateAudioButton() {
-  document.getElementById("audio-toggle-btn").textContent = speaker.enabled ? "F6: Audio ON" : "F6: Audio OFF";
+  document.getElementById("audio-toggle-btn").textContent = speaker.enabled ? "Sound On" : "Sound Off";
 }
 
 function formatSettingValue(val) {
@@ -450,32 +473,29 @@ function getModifiedSettings() {
 
 function updateChangesCounter() {
   const diffs = getModifiedSettings();
-  const el = document.getElementById("changes-counter");
-  el.textContent =
-    diffs.length === 0
-      ? "0 modified settings"
-      : `${diffs.length} modified setting${diffs.length > 1 ? "s" : ""} (F10 to review)`;
+  const pill = document.getElementById("nav-changes-pill");
+  if (diffs.length > 0) {
+    pill.textContent = String(diffs.length);
+    pill.classList.remove("hidden");
+  } else {
+    pill.classList.add("hidden");
+  }
 }
 
 function updateSourceBadge() {
   if (!state.snapshot) return;
   const badge = document.getElementById("source-badge");
-  badge.classList.remove("status-live", "status-partial", "status-demo");
   if (state.snapshot.source_mode === "live") {
-    badge.classList.add("status-live");
-    badge.textContent = "LIVE HOST SCAN";
+    badge.textContent = "Live Host SMBIOS";
   } else if (state.snapshot.source_mode === "partial") {
-    badge.classList.add("status-partial");
-    badge.textContent = "LIVE SCAN (PARTIAL)";
+    badge.textContent = "Live Scan (Partial)";
   } else {
-    badge.classList.add("status-demo");
-    badge.textContent = "DEMO MODE";
+    badge.textContent = "Demo Profile";
   }
   const ms = state.snapshot.scan_duration_ms ?? "--";
-  document.getElementById("scan-time-badge").textContent = `SCAN: ${ms} ms`;
+  document.getElementById("scan-time-badge").textContent = `Scanned in ${ms} ms`;
   if (state.snapshot.audit) {
-    document.getElementById("side-audit-mini").textContent =
-      `Firmware Grade: ${state.snapshot.audit.grade} (${state.snapshot.audit.score}/100)`;
+    document.getElementById("nav-audit-pill").textContent = state.snapshot.audit.grade;
   }
 }
 
@@ -501,7 +521,7 @@ function loadSnapshot(data) {
   state.selectedSmbiosHandle = data.smbios_tables?.[0]?.handle || null;
 
   document.getElementById("bios-vendor-badge").textContent =
-    `${data.bios.vendor} • v${data.bios.version} (${data.bios.firmware_type})`;
+    `${data.baseboard.product} • ${data.bios.vendor} v${data.bios.version} (${data.bios.firmware_type})`;
 
   updateSourceBadge();
   updateChangesCounter();
@@ -524,8 +544,7 @@ function connectTelemetryWs() {
 
   ws.onmessage = (event) => {
     try {
-      const frame = JSON.parse(event.data);
-      ingestTelemetry(frame);
+      ingestTelemetry(JSON.parse(event.data));
     } catch {
       // ignore malformed frame
     }
@@ -588,7 +607,6 @@ function startSimulatedTelemetry() {
 }
 
 function ingestTelemetry(frame) {
-  // If host sensors are simulated, reflect interactive Q-Fan curve duty in RPM readout
   if (frame.sensors_simulated) {
     const duty = evalFanCurveDuty(frame.cpu_temp_c);
     frame.cpu_fan_rpm = Math.round(550 + (duty / 100) * 1850);
@@ -600,11 +618,11 @@ function ingestTelemetry(frame) {
 
   document.getElementById("live-clock").textContent = frame.timestamp;
   document.getElementById("side-sensor-source").textContent =
-    `Sensors: ${frame.sensor_source || (frame.sensors_simulated ? "Estimated" : "Live")}`;
-  document.getElementById("side-cpu-temp").textContent = `${frame.cpu_temp_c.toFixed(1)} °C`;
-  document.getElementById("side-cpu-load").textContent = `${frame.cpu_usage_pct.toFixed(1)} %`;
+    frame.sensor_source || (frame.sensors_simulated ? "Estimated Sensors" : "Live Hardware Sensors");
+  document.getElementById("side-cpu-temp").textContent = `${frame.cpu_temp_c.toFixed(1)}°C`;
+  document.getElementById("side-cpu-load").textContent = `${frame.cpu_usage_pct.toFixed(0)}%`;
   document.getElementById("side-cpu-fan").textContent = `${frame.cpu_fan_rpm} RPM`;
-  document.getElementById("side-vcore").textContent = `${frame.vcore_v.toFixed(3)} V`;
+  document.getElementById("side-vcore").textContent = `${frame.vcore_v.toFixed(2)}V`;
 
   const usedGb = (frame.memory_used_mb / 1024).toFixed(1);
   const totalGb = (frame.memory_total_mb / 1024).toFixed(1);
@@ -621,6 +639,7 @@ function ingestTelemetry(frame) {
 // Tab Dispatch
 // ==========================================================================
 function renderCurrentTab() {
+  pageTitle.textContent = TAB_TITLES[state.activeTab] || "BIOScope";
   document.querySelectorAll(".bios-tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
   });
@@ -648,10 +667,10 @@ function getTabItems(tab) {
 
   if (tab === "main") {
     const dimmRows = s.memory.slots.map((slot) => ({
-      label: `Memory Slot: ${slot.locator}`,
-      sub: slot.populated ? `${slot.manufacturer} • ${slot.part_number}` : "Unpopulated DIMM Slot",
+      label: slot.locator,
+      sub: slot.populated ? `${slot.manufacturer} • ${slot.part_number}` : "Empty DIMM slot",
       value: slot.populated
-        ? `${slot.size_mb} MB ${slot.memory_type}${slot.speed_mhz ? ` @ ${slot.speed_mhz} MT/s` : ""}`
+        ? `${slot.size_mb} MB ${slot.memory_type}${slot.speed_mhz ? ` • ${slot.speed_mhz} MT/s` : ""}`
         : "Not Installed",
       helpTitle: `Memory Device (${slot.locator})`,
       help: slot.populated
@@ -660,33 +679,33 @@ function getTabItems(tab) {
     }));
 
     return [
-      { section: "BIOS & Firmware Information (Live Scanned)" },
+      { section: "Firmware" },
       { label: "BIOS Vendor", value: s.bios.vendor, helpTitle: "BIOS Vendor", help: "Firmware vendor scanned from SMBIOS Type 0." },
       { label: "BIOS Version", value: s.bios.version, helpTitle: "BIOS Version", help: "Active motherboard firmware revision." },
       { label: "Release Date", value: s.bios.release_date, helpTitle: "BIOS Release Date", help: "Firmware build date from SPI Flash SMBIOS table." },
-      { label: "Firmware Mode", value: s.bios.firmware_type, cls: "ok", helpTitle: "Firmware Interface", help: "UEFI replaces legacy 16-bit BIOS with 64-bit boot services, GPT disks, and Secure Boot." },
+      { label: "Firmware Interface", value: s.bios.firmware_type, cls: "ok", helpTitle: "Firmware Interface", help: "UEFI replaces legacy 16-bit BIOS with 64-bit boot services, GPT disks, and Secure Boot." },
       { label: "SMBIOS Revision", value: `v${s.bios.smbios_version}`, helpTitle: "SMBIOS Revision", help: `Scanned ${s.smbios_tables.length} raw SMBIOS structures in ${s.scan_duration_ms} ms.` },
 
-      { section: "Motherboard & Processor" },
-      { label: "Motherboard", value: `${s.baseboard.manufacturer} ${s.baseboard.product}`, helpTitle: "Baseboard", help: `Board revision ${s.baseboard.version} • Chassis: ${s.baseboard.chassis_type}.` },
+      { section: "Hardware" },
+      { label: "Motherboard", value: `${s.baseboard.manufacturer} ${s.baseboard.product}`, helpTitle: "Baseboard", help: `Board revision ${s.baseboard.version} • Enclosure: ${s.baseboard.chassis_type}.` },
       { label: "Processor", value: s.cpu.brand, helpTitle: "CPU Identification", help: `${s.cpu.physical_cores} physical cores / ${s.cpu.logical_threads} logical threads on socket ${s.cpu.socket}.` },
-      { label: "Core / Thread Count", value: `${s.cpu.physical_cores}C / ${s.cpu.logical_threads}T (${s.cpu.architecture})`, helpTitle: "CPU Topology", help: `Base clock: ${s.cpu.base_clock_mhz} MHz • Max: ${s.cpu.max_clock_mhz} MHz.` },
-      { label: "Host OS / Machine", value: `${s.os_name} (${s.hostname})`, helpTitle: "Host System", help: `Platform: ${s.platform} • Scan Mode: ${s.source_mode.toUpperCase()}.` },
+      { label: "Architecture & Cores", value: `${s.cpu.physical_cores}C / ${s.cpu.logical_threads}T (${s.cpu.architecture})`, helpTitle: "CPU Topology", help: `Base clock: ${s.cpu.base_clock_mhz} MHz • Max boost: ${s.cpu.max_clock_mhz} MHz.` },
+      { label: "Operating System", value: `${s.os_name} • ${s.hostname}`, helpTitle: "Host System", help: `Platform: ${s.platform} • Scan Mode: ${s.source_mode.toUpperCase()}.` },
 
-      { section: `System Memory (${(s.memory.total_mb / 1024).toFixed(1)} GB Total)` },
+      { section: `Memory — ${(s.memory.total_mb / 1024).toFixed(1)} GB Installed` },
       ...dimmRows
     ];
   }
 
   if (tab === "advanced") {
     return [
-      { section: "CPU & Memory Configuration (Sandbox)" },
+      { section: "Processor & Memory (Sandbox)" },
       makeSettingRow("xmp_profile"),
       makeSettingRow("virtualization_enabled"),
-      { section: "PCI Subsystem Settings" },
+      { section: "PCIe Subsystem" },
       makeSettingRow("above_4g_decoding"),
       makeSettingRow("resizable_bar"),
-      { section: "Storage & Power Management" },
+      { section: "Storage & Power" },
       makeSettingRow("sata_mode"),
       makeSettingRow("wake_on_lan"),
       makeSettingRow("power_on_ac_loss"),
@@ -701,20 +720,20 @@ function getTabItems(tab) {
       value: entry.label,
       bootIndex: idx,
       helpTitle: `UEFI Boot Entry #${idx + 1}`,
-      help: `Press + / - or use arrow buttons to reorder boot priority in Sandbox Mode. EFI Path: ${entry.device_path}`
+      help: `Use + / - or arrow buttons to reorder boot priority in Sandbox Mode. EFI Path: ${entry.device_path}`
     }));
 
     return [
-      { section: "Boot Configuration" },
+      { section: "Startup Behavior" },
       makeSettingRow("fast_boot"),
       makeSettingRow("boot_logo_display"),
-      { section: "UEFI Boot Option Priorities" },
+      { section: "UEFI Boot Priority" },
       ...bootRows,
-      { section: "Detected Storage Volumes" },
+      { section: "Detected Volumes" },
       ...s.storage.map((disk) => ({
         label: `${disk.name} (${disk.mount_point})`,
         sub: `${disk.kind} • ${disk.file_system}`,
-        value: `${disk.available_gb} GB free / ${disk.total_gb} GB`,
+        value: `${disk.available_gb} GB free of ${disk.total_gb} GB`,
         helpTitle: disk.name,
         help: `Mounted at ${disk.mount_point} (${disk.file_system}).`
       }))
@@ -723,12 +742,12 @@ function getTabItems(tab) {
 
   if (tab === "security") {
     return [
-      { section: "Hardware Security Status (Live Host)" },
-      { label: "Host Secure Boot", value: s.security.secure_boot, cls: s.security.secure_boot === "Enabled" ? "ok" : "warn", helpTitle: "Secure Boot", help: "Detected directly from Windows Confirm-SecureBootUEFI." },
-      { label: "TPM Security Device", value: s.security.tpm_status, cls: s.security.tpm_status.includes("Ready") ? "ok" : "warn", helpTitle: "TPM 2.0", help: "Trusted Platform Module status queried from the host OS." },
-      { label: "Hardware Virtualization", value: s.security.virtualization, cls: s.security.virtualization.includes("Enabled") ? "ok" : "warn", helpTitle: "Virtualization Firmware", help: "Indicates whether AMD SVM or Intel VT-x is enabled." },
-      { label: "Chassis Intrusion", value: s.security.chassis_intrusion, helpTitle: "Chassis Intrusion Sensor", help: "Reports physical enclosure tamper switch state." },
-      { section: "Security Controls (Sandbox)" },
+      { section: "Host Firmware Trust (Live)" },
+      { label: "Secure Boot", value: s.security.secure_boot, cls: s.security.secure_boot === "Enabled" ? "ok" : "warn", helpTitle: "Secure Boot", help: "Detected directly from Windows Confirm-SecureBootUEFI." },
+      { label: "TPM Security Processor", value: s.security.tpm_status, cls: s.security.tpm_status.includes("Ready") ? "ok" : "warn", helpTitle: "TPM 2.0", help: "Trusted Platform Module status queried from the host OS." },
+      { label: "Hardware Virtualization", value: s.security.virtualization, cls: s.security.virtualization.includes("Enabled") ? "ok" : "warn", helpTitle: "Virtualization Firmware", help: "Indicates whether AMD SVM or Intel VT-x is active." },
+      { label: "Chassis Intrusion", value: s.security.chassis_intrusion, helpTitle: "Chassis Intrusion", help: "Physical enclosure tamper switch state." },
+      { section: "Sandbox Security Controls" },
       makeSettingRow("secure_boot_enabled"),
       makeSettingRow("tpm_enabled")
     ];
@@ -736,17 +755,17 @@ function getTabItems(tab) {
 
   if (tab === "exit") {
     return [
-      { section: "Sandbox Session Actions" },
+      { section: "Sandbox Session" },
       {
-        label: "Save Changes & Simulate Reboot (F10)",
-        value: "Execute",
+        label: "Save Changes & Simulate Restart (F10)",
+        value: "Run",
         action: () => openSaveModal(),
         helpTitle: "Save & Reset (Sandbox)",
-        help: "Reviews all modified Sandbox BIOS settings and replays the POST boot screen with buzzer audio."
+        help: "Reviews all modified Sandbox settings and replays the startup sequence."
       },
       {
-        label: "Discard Changes",
-        value: "Revert All",
+        label: "Discard Unsaved Changes",
+        value: "Revert",
         action: () => {
           state.settings = structuredClone(state.originalSettings);
           state.bootOrder = structuredClone(state.snapshot.boot_order);
@@ -755,7 +774,7 @@ function getTabItems(tab) {
           renderCurrentTab();
         },
         helpTitle: "Discard Changes",
-        help: "Reverts all unsaved Sandbox changes back to the initial host scan."
+        help: "Reverts all unsaved Sandbox changes back to the host scan."
       },
       {
         label: "Load Optimized Defaults (F9)",
@@ -765,21 +784,21 @@ function getTabItems(tab) {
         help: "Restores recommended safe BIOS defaults."
       },
       {
-        label: "Export BIOS & Hardware Snapshot (JSON)",
-        value: "Download .json",
+        label: "Export Hardware & BIOS Snapshot",
+        value: "Download JSON",
         action: () => exportSnapshotJson(),
         helpTitle: "Export Snapshot",
-        help: "Downloads a complete JSON report usable in the Snapshot Diff tab."
+        help: "Downloads a complete JSON report usable in Snapshot Diff."
       },
-      { section: "Real Host Firmware Action (Windows Only)" },
+      { section: "Physical Firmware (Windows)" },
       {
-        label: "Restart Directly Into Real Windows UEFI Firmware",
-        sub: "Executes `shutdown /r /fw /t 5` with double confirmation (Requires Admin on Windows)",
-        value: "Reboot to UEFI",
+        label: "Restart Directly Into Windows UEFI Firmware",
+        sub: "Schedules `shutdown /r /fw /t 5` with double confirmation (Admin required)",
+        value: "Restart to UEFI",
         cls: "fail",
         action: () => openRebootUefiModal(),
-        helpTitle: "Restart to Real UEFI",
-        help: "Safely instructs Windows to reboot straight into your motherboard's physical UEFI Setup without mashing DEL/F2."
+        helpTitle: "Restart to Physical UEFI",
+        help: "Instructs Windows to reboot straight into your motherboard's physical UEFI Setup without mashing DEL/F2."
       }
     ];
   }
@@ -814,7 +833,6 @@ function buildStructuredListHtml(items) {
       inList = true;
       continue;
     }
-
     if (!inList) {
       html += `<div class="bios-list">`;
       inList = true;
@@ -856,15 +874,15 @@ function buildStructuredListHtml(items) {
 
   if (state.activeTab === "exit") {
     const diffs = getModifiedSettings();
-    html += `<div class="section-heading">Modified Settings Diff (${diffs.length})</div>`;
+    html += `<div class="section-heading">Pending Sandbox Changes (${diffs.length})</div>`;
     if (diffs.length === 0) {
-      html += `<p style="color: var(--text-muted); font-size: 13px;">No Sandbox settings have been modified yet.</p>`;
+      html += `<div class="bios-list"><div class="bios-row"><span class="row-sub">No settings have been modified yet.</span><span></span></div></div>`;
     } else {
-      html += `<table class="bios-table"><thead><tr><th>Setting</th><th>Original</th><th>New (Sandbox)</th></tr></thead><tbody>`;
+      html += `<div class="table-card"><table class="bios-table"><thead><tr><th>Setting</th><th>Original</th><th>New (Sandbox)</th></tr></thead><tbody>`;
       for (const diff of diffs) {
         html += `<tr><td>${escapeHtml(diff.label)}</td><td>${escapeHtml(diff.from)}</td><td><strong>${escapeHtml(diff.to)}</strong></td></tr>`;
       }
-      html += `</tbody></table>`;
+      html += `</tbody></table></div>`;
     }
   }
 
@@ -874,6 +892,7 @@ function buildStructuredListHtml(items) {
 function bindListInteractions(selectable) {
   panelContent.querySelectorAll(".bios-row").forEach((row) => {
     const i = Number(row.dataset.rowIndex);
+    if (Number.isNaN(i)) return;
     row.addEventListener("click", (e) => {
       const moveBtn = e.target.closest("[data-boot-move]");
       if (moveBtn) {
@@ -886,21 +905,17 @@ function bindListInteractions(selectable) {
       speaker.tick();
       renderCurrentTab();
       const item = selectable[i];
-      if (alreadySelected || item?.action) {
+      if (alreadySelected || item?.action || item?.settingKey) {
         activateItem(item);
       }
-    });
-    row.addEventListener("dblclick", () => {
-      activateItem(selectable[i]);
     });
   });
 }
 
 function updateHelpPanel(item) {
   if (!item) {
-    helpTitle.textContent = "BIOScope Inspector";
-    helpDescription.textContent =
-      "Use arrow keys or mouse to explore scanned hardware, firmware audit, motherboard map, Q-Fan curve, SMBIOS hex dumps, and snapshot diff.";
+    helpTitle.textContent = "BIOScope";
+    helpDescription.textContent = "Navigate with arrow keys or mouse. All edits run safely in Sandbox Mode.";
     return;
   }
   helpTitle.textContent = item.helpTitle || item.label;
@@ -909,13 +924,8 @@ function updateHelpPanel(item) {
 
 function activateItem(item) {
   if (!item) return;
-  if (item.action) {
-    item.action();
-    return;
-  }
-  if (item.settingKey) {
-    openSettingPicker(item.settingKey);
-  }
+  if (item.action) return item.action();
+  if (item.settingKey) return openSettingPicker(item.settingKey);
 }
 
 function cycleSetting(key, delta) {
@@ -941,27 +951,26 @@ function moveBootEntry(index, delta) {
 }
 
 // ==========================================================================
-// Feature 1: Firmware & Gaming Readiness Audit Tab
+// Health Audit Tab
 // ==========================================================================
 function renderAuditTab() {
   const s = state.snapshot;
   const audit = s?.audit || DEMO_SNAPSHOT.audit;
 
   panelContent.innerHTML = `
-    <div class="section-heading">Firmware, Windows 11 &amp; Gaming Readiness Audit</div>
     <div class="audit-hero">
       <div class="audit-grade-box">
         <div class="audit-grade-letter">${escapeHtml(audit.grade)}</div>
-        <div class="audit-grade-score">${audit.score} / 100</div>
+        <div class="audit-grade-score">${audit.score}/100</div>
       </div>
       <div style="flex:1;min-width:220px;">
-        <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Automated Host Firmware Health Score</div>
-        <p style="margin:0 0 8px;color:var(--text-muted);">${escapeHtml(audit.summary)}</p>
-        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">
-          Scanned Host: <strong>${escapeHtml(s.hostname)}</strong> • Mode: <strong>${escapeHtml(s.source_mode.toUpperCase())}</strong> • Completed in ${s.scan_duration_ms} ms
+        <div style="font-size:16px;font-weight:600;letter-spacing:-0.015em;margin-bottom:4px;">Firmware Readiness Score</div>
+        <p style="margin:0 0 6px;color:var(--text-secondary);font-size:13px;">${escapeHtml(audit.summary)}</p>
+        <div class="mono" style="font-size:11px;color:var(--text-tertiary);">
+          ${escapeHtml(s.hostname)} • ${escapeHtml(s.source_mode.toUpperCase())} • ${s.scan_duration_ms} ms
         </div>
       </div>
-      <button type="button" class="bios-btn" id="audit-rescan-btn">Re-Scan Host Now</button>
+      <button type="button" class="control-btn primary" id="audit-rescan-btn">Re-Scan Host</button>
     </div>
 
     <div class="audit-cards">
@@ -970,12 +979,12 @@ function renderAuditTab() {
           (c) => `
         <div class="audit-card">
           <div class="audit-card-head">
-            <strong>${escapeHtml(c.title)}</strong>
+            <strong style="font-size:13.5px;">${escapeHtml(c.title)}</strong>
             <span class="audit-badge ${escapeHtml(c.status)}">${escapeHtml(c.status)}</span>
           </div>
-          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-accent);">${escapeHtml(c.category)}</div>
-          <div style="font-size:13px;">${escapeHtml(c.detail)}</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:auto;">→ ${escapeHtml(c.recommendation)}</div>
+          <div style="font-size:11px;color:var(--text-tertiary);font-weight:600;">${escapeHtml(c.category)}</div>
+          <div style="font-size:13px;color:var(--text-primary);">${escapeHtml(c.detail)}</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:auto;">${escapeHtml(c.recommendation)}</div>
         </div>`
         )
         .join("")}
@@ -988,13 +997,13 @@ function renderAuditTab() {
   });
 
   updateHelpPanel({
-    helpTitle: "Firmware & Gaming Audit",
-    help: "Evaluates real host UEFI mode, Secure Boot (Windows 11 / Valorant Vanguard / FACEIT), TPM 2.0, CPU Virtualization (WSL2 / Docker), RAM XMP/EXPO topology, and BIOS release date age."
+    helpTitle: "Firmware Health Audit",
+    help: "Evaluates UEFI mode, Windows 11 / Anti-Cheat Secure Boot + TPM 2.0, CPU Virtualization, RAM XMP/EXPO topology, and BIOS freshness."
   });
 }
 
 // ==========================================================================
-// Feature 2: Interactive "Board Explorer" SVG Motherboard Map
+// Board Explorer (Apple Space-Black Hardware Schematic)
 // ==========================================================================
 function renderBoardMapTab() {
   const s = state.snapshot;
@@ -1011,26 +1020,26 @@ function renderBoardMapTab() {
       rows: [
         ["Processor", s.cpu.brand],
         ["Vendor", s.cpu.vendor],
-        ["Topology", `${s.cpu.physical_cores} Cores / ${s.cpu.logical_threads} Threads`],
-        ["Clock", `Base ${s.cpu.base_clock_mhz} MHz / Max ${s.cpu.max_clock_mhz} MHz`],
+        ["Cores / Threads", `${s.cpu.physical_cores}C / ${s.cpu.logical_threads}T`],
+        ["Clock Speed", `${s.cpu.base_clock_mhz} MHz base • ${s.cpu.max_clock_mhz} MHz max`],
         ["Virtualization", s.security.virtualization]
       ]
     },
     dimm: {
-      title: `Memory DIMM Banks (${(s.memory.total_mb / 1024).toFixed(1)} GB)`,
+      title: `Memory Banks (${(s.memory.total_mb / 1024).toFixed(1)} GB)`,
       rows: slots.map((sl) => [
         sl.locator,
         sl.populated ? `${sl.size_mb} MB ${sl.memory_type}${sl.speed_mhz ? ` @ ${sl.speed_mhz} MT/s` : ""} (${sl.manufacturer})` : "Empty"
       ])
     },
     gpu: {
-      title: "PCIe x16 Graphics / Expansion",
+      title: "PCIe x16 Graphics",
       rows: gpus.length
         ? gpus.map((g) => [g.slot, `${g.name} — ${g.details}`])
-        : [["PCIe x16_1", "No discrete GPU reported by host OS / container"]]
+        : [["PCIe x16_1", "No discrete GPU reported by host environment"]]
     },
     m2: {
-      title: "M.2 NVMe & Storage Ports",
+      title: "M.2 NVMe & Storage",
       rows: storages.length
         ? storages.map((st) => [st.slot, `${st.name} (${st.details})`])
         : s.storage.map((st) => [st.mount_point, `${st.name} — ${st.total_gb} GB ${st.kind}`])
@@ -1043,116 +1052,114 @@ function renderBoardMapTab() {
       ]
     },
     bios: {
-      title: "SPI BIOS Flash & Chipset",
+      title: "Chipset & SPI BIOS Flash",
       rows: [
         ["Baseboard", `${s.baseboard.manufacturer} ${s.baseboard.product}`],
         ["Firmware Vendor", s.bios.vendor],
         ["BIOS Version", `${s.bios.version} (${s.bios.release_date})`],
-        ["Firmware Type", `${s.bios.firmware_type} / SMBIOS v${s.bios.smbios_version}`],
+        ["Interface", `${s.bios.firmware_type} • SMBIOS v${s.bios.smbios_version}`],
         ["TPM 2.0", s.security.tpm_status]
       ]
     }
   };
 
   const activeZone = zones[state.selectedBoardZone] || zones.cpu;
-
-  const dimmColor = (idx) => {
-    const sl = slots[idx];
-    return sl && sl.populated ? "#22c55e" : "#475569";
-  };
+  const dimmColor = (idx) => (slots[idx] && slots[idx].populated ? "#30d158" : "#3f3f46");
 
   panelContent.innerHTML = `
-    <div class="section-heading">Board Explorer — Interactive Motherboard Hardware Map</div>
     <div class="board-layout">
       <div class="board-svg-wrap">
         <svg class="mobo-svg" viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
-          <!-- PCB Outline -->
-          <rect x="10" y="10" width="440" height="340" rx="10" fill="#111827" stroke="#334155" stroke-width="2.5"/>
-          <text x="24" y="336" fill="#64748b" font-family="monospace" font-size="11">${escapeHtml(s.baseboard.product.slice(0, 42))}</text>
+          <rect x="10" y="10" width="440" height="340" rx="14" fill="#121215" stroke="#27272a" stroke-width="2"/>
+          <text x="24" y="334" fill="#71717a" font-family="ui-monospace, monospace" font-size="10.5">${escapeHtml(s.baseboard.product.slice(0, 44))}</text>
 
-          <!-- Rear I/O Shield (LAN / USB / Audio) -->
+          <!-- Rear I/O -->
           <g class="mobo-zone ${state.selectedBoardZone === "io" ? "active-zone" : ""}" data-zone="io">
-            <rect x="24" y="24" width="66" height="142" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="57" y="92" fill="#e2e8f0" font-family="monospace" font-size="11" text-anchor="middle">REAR I/O</text>
-            <text x="57" y="108" fill="#94a3b8" font-family="monospace" font-size="9" text-anchor="middle">LAN / AUDIO</text>
+            <rect class="zone-frame" x="24" y="26" width="66" height="140" rx="8" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.5"/>
+            <text x="57" y="92" fill="#f5f5f7" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Rear I/O</text>
+            <text x="57" y="107" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">LAN / Audio</text>
           </g>
 
           <!-- CPU Socket -->
           <g class="mobo-zone ${state.selectedBoardZone === "cpu" ? "active-zone" : ""}" data-zone="cpu">
-            <rect x="130" y="42" width="128" height="118" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-            <rect x="148" y="60" width="92" height="82" rx="4" fill="#0f172a" stroke="#fbbf24" stroke-dasharray="4 3"/>
-            <text x="194" y="98" fill="#fef08a" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">CPU SOCKET</text>
-            <text x="194" y="114" fill="#cbd5e1" font-family="monospace" font-size="10" text-anchor="middle">${escapeHtml(s.cpu.socket)} • ${s.cpu.physical_cores}C/${s.cpu.logical_threads}T</text>
+            <rect class="zone-frame" x="128" y="40" width="130" height="120" rx="10" fill="#1c1c20" stroke="#52525b" stroke-width="1.5"/>
+            <rect x="148" y="60" width="90" height="80" rx="6" fill="#27272a" stroke="#71717a" stroke-width="1"/>
+            <text x="193" y="97" fill="#f5f5f7" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" text-anchor="middle">CPU</text>
+            <text x="193" y="113" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">${escapeHtml(s.cpu.socket)} • ${s.cpu.physical_cores}C/${s.cpu.logical_threads}T</text>
           </g>
 
-          <!-- 4 DIMM Slots -->
+          <!-- DIMM Slots -->
           <g class="mobo-zone ${state.selectedBoardZone === "dimm" ? "active-zone" : ""}" data-zone="dimm">
-            <rect x="288" y="34" width="136" height="136" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-            <rect x="302" y="44" width="16" height="108" rx="2" fill="${dimmColor(0)}"/>
-            <rect x="330" y="44" width="16" height="108" rx="2" fill="${dimmColor(1)}"/>
-            <rect x="358" y="44" width="16" height="108" rx="2" fill="${dimmColor(2)}"/>
-            <rect x="386" y="44" width="16" height="108" rx="2" fill="${dimmColor(3)}"/>
-            <text x="356" y="165" fill="#e2e8f0" font-family="monospace" font-size="10" text-anchor="middle">DIMM A1-B2 (${(s.memory.total_mb / 1024).toFixed(0)} GB)</text>
+            <rect class="zone-frame" x="288" y="34" width="138" height="136" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+            <rect x="303" y="46" width="15" height="102" rx="3" fill="${dimmColor(0)}"/>
+            <rect x="331" y="46" width="15" height="102" rx="3" fill="${dimmColor(1)}"/>
+            <rect x="359" y="46" width="15" height="102" rx="3" fill="${dimmColor(2)}"/>
+            <rect x="387" y="46" width="15" height="102" rx="3" fill="${dimmColor(3)}"/>
+            <text x="357" y="162" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">DIMM • ${(s.memory.total_mb / 1024).toFixed(0)} GB</text>
           </g>
 
-          <!-- M.2 NVMe Slot -->
+          <!-- M.2 NVMe -->
           <g class="mobo-zone ${state.selectedBoardZone === "m2" ? "active-zone" : ""}" data-zone="m2">
-            <rect x="112" y="182" width="194" height="32" rx="4" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
-            <text x="209" y="202" fill="#86efac" font-family="monospace" font-size="11" text-anchor="middle">M.2 NVMe / STORAGE (${storages.length || s.storage.length})</text>
+            <rect class="zone-frame" x="112" y="184" width="194" height="32" rx="7" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.5"/>
+            <text x="209" y="204" fill="#e4e4e7" font-family="ui-monospace, monospace" font-size="10.5" text-anchor="middle">M.2 NVMe Storage (${storages.length || s.storage.length})</text>
           </g>
 
-          <!-- Primary PCIe x16 GPU Slot -->
+          <!-- PCIe x16 GPU -->
           <g class="mobo-zone ${state.selectedBoardZone === "gpu" ? "active-zone" : ""}" data-zone="gpu">
-            <rect x="52" y="232" width="254" height="36" rx="4" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
-            <text x="179" y="254" fill="#fecaca" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">PCIe x16_1 GPU (${gpus.length ? escapeHtml(gpus[0].name.slice(0, 22)) : "PCIe Bus"})</text>
+            <rect class="zone-frame" x="52" y="232" width="254" height="36" rx="8" fill="#1c1c20" stroke="#52525b" stroke-width="1.5"/>
+            <text x="179" y="254" fill="#f5f5f7" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">PCIe x16 • ${gpus.length ? escapeHtml(gpus[0].name.slice(0, 24)) : "Expansion Bus"}</text>
           </g>
 
-          <!-- Chipset / SPI BIOS Flash -->
+          <!-- Chipset / SPI BIOS -->
           <g class="mobo-zone ${state.selectedBoardZone === "bios" ? "active-zone" : ""}" data-zone="bios">
-            <rect x="330" y="204" width="96" height="96" rx="6" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
-            <text x="378" y="246" fill="#e9d5ff" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">CHIPSET</text>
-            <text x="378" y="262" fill="#cbd5e1" font-family="monospace" font-size="10" text-anchor="middle">SPI BIOS ROM</text>
-            <text x="378" y="276" fill="#a855f7" font-family="monospace" font-size="9" text-anchor="middle">v${escapeHtml(s.bios.version.slice(0, 12))}</text>
+            <rect class="zone-frame" x="330" y="204" width="96" height="96" rx="10" fill="#1c1c20" stroke="#52525b" stroke-width="1.5"/>
+            <text x="378" y="246" fill="#f5f5f7" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">Chipset</text>
+            <text x="378" y="262" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">SPI BIOS</text>
+            <text x="378" y="276" fill="#0a84ff" font-family="ui-monospace, monospace" font-size="9" text-anchor="middle">v${escapeHtml(s.bios.version.slice(0, 12))}</text>
           </g>
         </svg>
       </div>
 
       <div class="board-detail-card">
         <h3>${escapeHtml(activeZone.title)}</h3>
-        <table class="bios-table">
-          <tbody>
-            ${activeZone.rows
-              .map(([k, v]) => `<tr><td style="width:38%;color:var(--text-muted);">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`)
-              .join("")}
-          </tbody>
-        </table>
+        <div class="table-card">
+          <table class="bios-table">
+            <tbody>
+              ${activeZone.rows
+                .map(([k, v]) => `<tr><td style="width:38%;color:var(--text-secondary);">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <div class="section-heading">All Scanned PCIe / Platform Hardware Devices (${devs.length})</div>
-    <table class="bios-table">
-      <thead>
-        <tr><th>Category</th><th>Slot</th><th>Device</th><th>Vendor</th><th>Details</th><th>Status</th></tr>
-      </thead>
-      <tbody>
-        ${
-          devs.length
-            ? devs
-                .map(
-                  (d) => `<tr>
-                    <td><strong>${escapeHtml(d.category)}</strong></td>
-                    <td>${escapeHtml(d.slot)}</td>
-                    <td>${escapeHtml(d.name)}</td>
-                    <td>${escapeHtml(d.vendor)}</td>
-                    <td>${escapeHtml(d.details)}</td>
-                    <td>${escapeHtml(d.status)}</td>
-                  </tr>`
-                )
-                .join("")
-            : `<tr><td colspan="6">No peripheral devices detected in current environment.</td></tr>`
-        }
-      </tbody>
-    </table>
+    <div class="section-heading">Scanned Platform Devices (${devs.length})</div>
+    <div class="table-card">
+      <table class="bios-table">
+        <thead>
+          <tr><th>Category</th><th>Slot</th><th>Device</th><th>Vendor</th><th>Details</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          ${
+            devs.length
+              ? devs
+                  .map(
+                    (d) => `<tr>
+                      <td><strong>${escapeHtml(d.category)}</strong></td>
+                      <td class="mono">${escapeHtml(d.slot)}</td>
+                      <td>${escapeHtml(d.name)}</td>
+                      <td>${escapeHtml(d.vendor)}</td>
+                      <td>${escapeHtml(d.details)}</td>
+                      <td>${escapeHtml(d.status)}</td>
+                    </tr>`
+                  )
+                  .join("")
+              : `<tr><td colspan="6">No peripheral devices reported.</td></tr>`
+          }
+        </tbody>
+      </table>
+    </div>
   `;
 
   panelContent.querySelectorAll(".mobo-zone").forEach((z) => {
@@ -1165,12 +1172,12 @@ function renderBoardMapTab() {
 
   updateHelpPanel({
     helpTitle: "Board Explorer",
-    help: "Click any component on the interactive motherboard map (CPU Socket, DIMM slots, M.2 NVMe, PCIe GPU, Rear I/O, or Chipset/SPI BIOS) to inspect real scanned hardware."
+    help: "Select any module on the schematic (CPU, DIMM banks, M.2 NVMe, PCIe GPU, Rear I/O, or Chipset) to inspect scanned hardware details."
   });
 }
 
 // ==========================================================================
-// Feature 4: Monitor Tab + Draggable Interactive Q-Fan Curve Editor
+// Thermal & Fans Tab + Draggable Q-Fan Curve
 // ==========================================================================
 function renderMonitorTab() {
   const tele = state.telemetry || {
@@ -1184,19 +1191,18 @@ function renderMonitorTab() {
     v5_0: 5.02,
     v12_0: 12.05,
     sensors_simulated: true,
-    sensor_source: "Connecting..."
+    sensor_source: "Connecting…"
   };
 
   panelContent.innerHTML = `
-    <div class="section-heading">Real-Time Thermal &amp; Fan Monitor</div>
     <div class="sensor-banner">
       <div>
         <span id="mon-sensor-pill" class="sensor-pill ${tele.sensors_simulated ? "sim" : "real"}">
-          ${tele.sensors_simulated ? "ESTIMATED / SIMULATED" : "LIVE HARDWARE SENSORS"}
+          ${tele.sensors_simulated ? "Estimated Sensors" : "Live Hardware Sensors"}
         </span>
-        <span id="mon-sensor-source" style="margin-left:8px;">${escapeHtml(tele.sensor_source || "")}</span>
+        <span id="mon-sensor-source" style="margin-left:8px;color:var(--text-secondary);">${escapeHtml(tele.sensor_source || "")}</span>
       </div>
-      <div style="color:var(--text-muted);font-size:11px;">Run LibreHardwareMonitor in the background on Windows for live WMI temperatures, fans &amp; voltages.</div>
+      <div style="color:var(--text-tertiary);font-size:11.5px;">Run LibreHardwareMonitor on Windows for live WMI sensors.</div>
     </div>
 
     <div class="monitor-grid">
@@ -1205,22 +1211,22 @@ function renderMonitorTab() {
         <div class="monitor-card-val" id="mon-cpu-temp">${tele.cpu_temp_c.toFixed(1)} °C</div>
       </div>
       <div class="monitor-card">
-        <div class="monitor-card-label">Motherboard Temp</div>
+        <div class="monitor-card-label">Motherboard</div>
         <div class="monitor-card-val" id="mon-mb-temp">${tele.motherboard_temp_c.toFixed(1)} °C</div>
       </div>
       <div class="monitor-card">
-        <div class="monitor-card-label">CPU Fan Speed</div>
+        <div class="monitor-card-label">CPU Fan</div>
         <div class="monitor-card-val" id="mon-cpu-fan">${tele.cpu_fan_rpm} RPM</div>
       </div>
       <div class="monitor-card">
-        <div class="monitor-card-label">Chassis Fan Speed</div>
+        <div class="monitor-card-label">Chassis Fan</div>
         <div class="monitor-card-val" id="mon-cha-fan">${tele.chassis_fan_rpm} RPM</div>
       </div>
     </div>
 
     <div class="chart-box">
       <div class="chart-header">
-        <span>Interactive Q-Fan PWM Curve Editor (Drag Points)</span>
+        <span>Q-Fan PWM Curve</span>
         <div class="preset-row">
           ${Object.keys(FAN_PRESETS)
             .map(
@@ -1231,24 +1237,24 @@ function renderMonitorTab() {
         </div>
       </div>
       <svg id="fancurve-svg" class="fancurve-svg" viewBox="0 0 460 200"></svg>
-      <div id="fancurve-readout" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);margin-top:4px;"></div>
+      <div id="fancurve-readout" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:6px;"></div>
     </div>
 
     <div class="chart-box">
       <div class="chart-header">
-        <span>CPU Temperature Trend (Last 40s)</span>
-        <span id="mon-sensor-note">${escapeHtml(tele.sensor_source || "")}</span>
+        <span>CPU Temperature History (40s)</span>
+        <span id="mon-sensor-note" style="font-weight:400;font-size:12px;color:var(--text-secondary);">${escapeHtml(tele.sensor_source || "")}</span>
       </div>
       <svg id="temp-sparkline" class="sparkline-svg" viewBox="0 0 400 100" preserveAspectRatio="none"></svg>
     </div>
 
-    <div class="section-heading">Voltage Monitor</div>
+    <div class="section-heading">Voltage Rails</div>
     <div class="bios-list">
-      <div class="bios-row"><span class="row-label">CPU Core Voltage (VCore)</span><span class="row-value" id="mon-vcore">${tele.vcore_v.toFixed(3)} V</span></div>
-      <div class="bios-row"><span class="row-label">DRAM Voltage</span><span class="row-value" id="mon-dram">${tele.dram_v.toFixed(3)} V</span></div>
-      <div class="bios-row"><span class="row-label">+3.3V Rail</span><span class="row-value" id="mon-v33">${tele.v3_3.toFixed(3)} V</span></div>
-      <div class="bios-row"><span class="row-label">+5.0V Rail</span><span class="row-value" id="mon-v50">${tele.v5_0.toFixed(3)} V</span></div>
-      <div class="bios-row"><span class="row-label">+12.0V Rail</span><span class="row-value" id="mon-v12">${tele.v12_0.toFixed(3)} V</span></div>
+      <div class="bios-row"><span class="row-label">CPU Core (VCore)</span><span class="row-value mono" id="mon-vcore">${tele.vcore_v.toFixed(3)} V</span></div>
+      <div class="bios-row"><span class="row-label">DRAM Voltage</span><span class="row-value mono" id="mon-dram">${tele.dram_v.toFixed(3)} V</span></div>
+      <div class="bios-row"><span class="row-label">+3.3V Rail</span><span class="row-value mono" id="mon-v33">${tele.v3_3.toFixed(3)} V</span></div>
+      <div class="bios-row"><span class="row-label">+5.0V Rail</span><span class="row-value mono" id="mon-v50">${tele.v5_0.toFixed(3)} V</span></div>
+      <div class="bios-row"><span class="row-label">+12.0V Rail</span><span class="row-value mono" id="mon-v12">${tele.v12_0.toFixed(3)} V</span></div>
     </div>
   `;
 
@@ -1268,8 +1274,8 @@ function renderMonitorTab() {
   drawTempSparkline();
 
   updateHelpPanel({
-    helpTitle: "Q-Fan Curve & Hardware Monitor",
-    help: "Drag the 4 control nodes on the Q-Fan PWM graph to customize temperature-to-fan-duty curves, or pick a factory preset (Silent, Standard, Turbo, Full Speed)."
+    helpTitle: "Thermal & Fan Control",
+    help: "Drag any of the 4 nodes on the PWM curve to customize temperature-to-fan speed response, or pick a preset."
   });
 }
 
@@ -1285,8 +1291,8 @@ function drawFanCurveSvg() {
   const W = 460 - padL - padR;
   const H = 200 - padT - padB;
 
-  const xOf = (temp) => padL + ((temp - 20) / 80) * W; // 20°C..100°C
-  const yOf = (duty) => padT + (1 - duty / 100) * H; // 0%..100%
+  const xOf = (temp) => padL + ((temp - 20) / 80) * W;
+  const yOf = (duty) => padT + (1 - duty / 100) * H;
 
   const pts = state.fanCurve;
   const poly = pts.map((p) => `${xOf(p.temp).toFixed(1)},${yOf(p.duty).toFixed(1)}`).join(" ");
@@ -1298,36 +1304,36 @@ function drawFanCurveSvg() {
   let grid = "";
   for (let d = 0; d <= 100; d += 25) {
     const y = yOf(d);
-    grid += `<line x1="${padL}" y1="${y}" x2="${padL + W}" y2="${y}" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="3 3"/>`;
-    grid += `<text x="${padL - 6}" y="${y + 4}" fill="currentColor" opacity="0.65" font-family="monospace" font-size="10" text-anchor="end">${d}%</text>`;
+    grid += `<line x1="${padL}" y1="${y}" x2="${padL + W}" y2="${y}" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 3"/>`;
+    grid += `<text x="${padL - 6}" y="${y + 4}" fill="currentColor" opacity="0.55" font-family="ui-monospace, monospace" font-size="10" text-anchor="end">${d}%</text>`;
   }
   for (let deg = 20; deg <= 100; deg += 20) {
     const x = xOf(deg);
-    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + H}" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="3 3"/>`;
-    grid += `<text x="${x}" y="${padT + H + 15}" fill="currentColor" opacity="0.65" font-family="monospace" font-size="10" text-anchor="middle">${deg}°C</text>`;
+    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + H}" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 3"/>`;
+    grid += `<text x="${x}" y="${padT + H + 15}" fill="currentColor" opacity="0.55" font-family="ui-monospace, monospace" font-size="10" text-anchor="middle">${deg}°C</text>`;
   }
 
   const handles = pts
     .map(
       (p, i) => `
-      <circle class="fancurve-handle" data-pt="${i}" cx="${xOf(p.temp).toFixed(1)}" cy="${yOf(p.duty).toFixed(1)}" r="7" fill="var(--bg-panel)" stroke="var(--accent-stroke)" stroke-width="2.5"/>
-      <text x="${xOf(p.temp).toFixed(1)}" y="${(yOf(p.duty) - 10).toFixed(1)}" fill="currentColor" font-family="monospace" font-size="10" text-anchor="middle">${p.temp}°/${p.duty}%</text>
+      <circle class="fancurve-handle" data-pt="${i}" cx="${xOf(p.temp).toFixed(1)}" cy="${yOf(p.duty).toFixed(1)}" r="6.5" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="2.5"/>
+      <text x="${xOf(p.temp).toFixed(1)}" y="${(yOf(p.duty) - 10).toFixed(1)}" fill="currentColor" font-family="ui-monospace, monospace" font-size="10" text-anchor="middle">${p.temp}°/${p.duty}%</text>
     `
     )
     .join("");
 
   svg.innerHTML = `
     ${grid}
-    <polygon points="${area}" fill="var(--accent-stroke)" fill-opacity="0.14"/>
-    <polyline points="${poly}" fill="none" stroke="var(--accent-stroke)" stroke-width="2.5"/>
-    <circle cx="${xOf(Math.min(100, Math.max(20, liveTemp))).toFixed(1)}" cy="${yOf(liveDuty).toFixed(1)}" r="5" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/>
+    <polygon points="${area}" fill="var(--accent)" fill-opacity="0.12"/>
+    <polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
+    <circle cx="${xOf(Math.min(100, Math.max(20, liveTemp))).toFixed(1)}" cy="${yOf(liveDuty).toFixed(1)}" r="4.5" fill="var(--status-ok)" stroke="#ffffff" stroke-width="1.5"/>
     ${handles}
   `;
 
   if (readout) {
-    readout.textContent = `Live Operating Point: ${liveTemp.toFixed(1)} °C → Target PWM Duty ${liveDuty}% • Curve: ${pts
+    readout.textContent = `Operating Point: ${liveTemp.toFixed(1)} °C → ${liveDuty}% PWM  •  Nodes: ${pts
       .map((p) => `${p.temp}°C:${p.duty}%`)
-      .join(" | ")}`;
+      .join("  ")}`;
   }
 }
 
@@ -1339,10 +1345,8 @@ function bindFanCurveDrag() {
   const updatePointFromEvent = (e) => {
     if (draggingIdx === null) return;
     const rect = svg.getBoundingClientRect();
-    const scaleX = 460 / rect.width;
-    const scaleY = 200 / rect.height;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleY;
+    const x = ((e.clientX - rect.left) / rect.width) * 460;
+    const y = ((e.clientY - rect.top) / rect.height) * 200;
 
     const padL = 42;
     const padR = 16;
@@ -1406,7 +1410,7 @@ function updateMonitorLiveDom() {
   const pill = document.getElementById("mon-sensor-pill");
   if (pill) {
     pill.className = `sensor-pill ${tele.sensors_simulated ? "sim" : "real"}`;
-    pill.textContent = tele.sensors_simulated ? "ESTIMATED / SIMULATED" : "LIVE HARDWARE SENSORS";
+    pill.textContent = tele.sensors_simulated ? "Estimated Sensors" : "Live Hardware Sensors";
   }
   drawTempSparkline();
   drawFanCurveSvg();
@@ -1427,15 +1431,15 @@ function drawTempSparkline() {
     .join(" ");
 
   svg.innerHTML = `
-    <line x1="0" y1="25" x2="400" y2="25" stroke="currentColor" stroke-opacity="0.15" stroke-dasharray="4 4"/>
-    <line x1="0" y1="55" x2="400" y2="55" stroke="currentColor" stroke-opacity="0.15" stroke-dasharray="4 4"/>
-    <line x1="0" y1="85" x2="400" y2="85" stroke="currentColor" stroke-opacity="0.15" stroke-dasharray="4 4"/>
-    <polyline fill="none" stroke="var(--accent-stroke)" stroke-width="2.5" points="${coords}" />
+    <line x1="0" y1="25" x2="400" y2="25" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4"/>
+    <line x1="0" y1="55" x2="400" y2="55" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4"/>
+    <line x1="0" y1="85" x2="400" y2="85" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4"/>
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />
   `;
 }
 
 // ==========================================================================
-// SMBIOS Raw Table + Hex & ASCII Dump Inspector
+// SMBIOS Raw Table + Hex & ASCII Dump
 // ==========================================================================
 function formatHexAsciiDump(rawHex) {
   if (!rawHex) return "(no raw bytes available)";
@@ -1476,34 +1480,36 @@ function renderSmbiosTab() {
   if (selectedRow) state.selectedSmbiosHandle = selectedRow.handle;
 
   panelContent.innerHTML = `
-    <div class="section-heading">SMBIOS / DMI Table &amp; Raw Hex Inspector</div>
     <div class="search-bar">
-      <input id="smbios-search" class="bios-input" type="search" placeholder="Filter by type, handle, or keyword (e.g. Memory, BIOS, 17)..." value="${escapeHtml(state.smbiosFilter)}">
-      <button type="button" class="bios-btn" id="smbios-export-btn">Export JSON</button>
+      <input id="smbios-search" class="bios-input" type="search" placeholder="Search SMBIOS structures by type, handle, or keyword…" value="${escapeHtml(state.smbiosFilter)}">
+      <button type="button" class="control-btn" id="smbios-export-btn">Export JSON</button>
     </div>
-    <table class="bios-table">
-      <thead>
-        <tr><th>Handle</th><th>Type</th><th>Structure</th><th>Size</th><th>Decoded Summary</th></tr>
-      </thead>
-      <tbody>
-        ${
-          rows.length
-            ? rows
-                .map(
-                  (r) => `
-            <tr class="smbios-row ${selectedRow && r.handle === selectedRow.handle ? "active-hex" : ""}" data-handle="${escapeHtml(r.handle)}">
-              <td>${escapeHtml(r.handle)}</td>
-              <td>Type ${r.table_type}</td>
-              <td>${escapeHtml(r.name)}</td>
-              <td>${r.byte_length ?? "?"} B</td>
-              <td>${escapeHtml(r.summary)}</td>
-            </tr>`
-                )
-                .join("")
-            : `<tr><td colspan="5">No matching SMBIOS structures found.</td></tr>`
-        }
-      </tbody>
-    </table>
+
+    <div class="table-card">
+      <table class="bios-table">
+        <thead>
+          <tr><th>Handle</th><th>Type</th><th>Structure</th><th>Size</th><th>Decoded Summary</th></tr>
+        </thead>
+        <tbody>
+          ${
+            rows.length
+              ? rows
+                  .map(
+                    (r) => `
+              <tr class="smbios-row ${selectedRow && r.handle === selectedRow.handle ? "active-hex" : ""}" data-handle="${escapeHtml(r.handle)}">
+                <td class="mono">${escapeHtml(r.handle)}</td>
+                <td class="mono">Type ${r.table_type}</td>
+                <td><strong>${escapeHtml(r.name)}</strong></td>
+                <td class="mono">${r.byte_length ?? "?"} B</td>
+                <td>${escapeHtml(r.summary)}</td>
+              </tr>`
+                  )
+                  .join("")
+              : `<tr><td colspan="5">No matching SMBIOS structures found.</td></tr>`
+          }
+        </tbody>
+      </table>
+    </div>
 
     ${
       selectedRow
@@ -1511,8 +1517,8 @@ function renderSmbiosTab() {
       <div class="hex-inspector">
         <div class="hex-header">
           <div>
-            <strong>Raw SMBIOS Binary / Hex &amp; ASCII Dump</strong> —
-            <span>${escapeHtml(selectedRow.handle)} • Type ${selectedRow.table_type} (${escapeHtml(selectedRow.name)}) • ${selectedRow.byte_length ?? "?"} bytes</span>
+            <strong>Raw Binary Dump</strong>
+            <span class="mono" style="margin-left:8px;color:var(--text-secondary);">${escapeHtml(selectedRow.handle)} • Type ${selectedRow.table_type} • ${selectedRow.byte_length ?? "?"} bytes</span>
           </div>
           <button type="button" class="bios-btn" id="copy-hex-btn">Copy Hex</button>
         </div>
@@ -1546,7 +1552,7 @@ function renderSmbiosTab() {
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(selectedRow.raw_hex || "");
-        copyBtn.textContent = "Copied!";
+        copyBtn.textContent = "Copied";
         speaker.confirm();
         setTimeout(() => {
           copyBtn.textContent = "Copy Hex";
@@ -1558,13 +1564,13 @@ function renderSmbiosTab() {
   }
 
   updateHelpPanel({
-    helpTitle: "SMBIOS / Hex Inspector",
-    help: "Click any decoded SMBIOS table row to inspect its raw binary header, formatted fields, and null-terminated string pool in Hex + ASCII format."
+    helpTitle: "SMBIOS & Raw Hex",
+    help: "Select any decoded SMBIOS table row to inspect its binary header, formatted fields, and string pool in Hex + ASCII."
   });
 }
 
 // ==========================================================================
-// Feature 6: BIOS Snapshot Diff (Before / After Firmware Update Comparison)
+// Snapshot Diff Tab
 // ==========================================================================
 function extractSnapshotFields(snap) {
   const s = snap?.snapshot || snap;
@@ -1572,7 +1578,7 @@ function extractSnapshotFields(snap) {
   return {
     "BIOS Vendor": s.bios.vendor,
     "BIOS Version": s.bios.version,
-    "BIOS Release Date": s.bios.release_date,
+    "Release Date": s.bios.release_date,
     "Firmware Mode": s.bios.firmware_type,
     "SMBIOS Revision": `v${s.bios.smbios_version}`,
     Motherboard: `${s.baseboard?.manufacturer || ""} ${s.baseboard?.product || ""}`.trim(),
@@ -1583,7 +1589,7 @@ function extractSnapshotFields(snap) {
     "TPM 2.0": s.security?.tpm_status || "Unknown",
     Virtualization: s.security?.virtualization || "Unknown",
     "UEFI Boot Entries": String(s.boot_order?.length ?? 0),
-    "SMBIOS Tables Count": String(s.smbios_tables?.length ?? 0),
+    "SMBIOS Structures": String(s.smbios_tables?.length ?? 0),
     "Audit Grade": s.audit ? `${s.audit.grade} (${s.audit.score}/100)` : "N/A"
   };
 }
@@ -1605,7 +1611,7 @@ function renderDiffTab() {
   const afterFields = extractSnapshotFields(afterSnap);
   const beforeFields = beforeSnap ? extractSnapshotFields(beforeSnap) : null;
 
-  let tableHtml = `<p style="color:var(--text-muted);font-size:13px;">Load a previously exported BIOScope <code>.json</code> snapshot (or click <strong>Load Sample Older BIOS</strong>) to compare Before vs After firmware changes.</p>`;
+  let tableHtml = `<div class="bios-list"><div class="bios-row"><span class="row-sub">Load a previously exported BIOScope .json snapshot (or click Load Sample Baseline) to compare firmware changes side-by-side.</span><span></span></div></div>`;
 
   if (beforeFields && afterFields) {
     const keys = Object.keys(afterFields);
@@ -1620,38 +1626,39 @@ function renderDiffTab() {
           <td><strong>${escapeHtml(k)}</strong></td>
           <td>${escapeHtml(a)}</td>
           <td>${changed ? `<strong>${escapeHtml(b)}</strong>` : escapeHtml(b)}</td>
-          <td>${changed ? `<span class="audit-badge warn">CHANGED</span>` : `<span class="audit-badge pass">SAME</span>`}</td>
+          <td>${changed ? `<span class="audit-badge warn">Changed</span>` : `<span class="audit-badge pass">Same</span>`}</td>
         </tr>`;
       })
       .join("");
 
     tableHtml = `
-      <div style="margin-bottom:8px;font-family:var(--font-mono);font-size:12px;">
-        Comparison Result: <strong>${changedCount}</strong> field(s) changed between Baseline (Before) and Target (After).
+      <div style="margin-bottom:10px;font-size:12.5px;color:var(--text-secondary);">
+        Found <strong>${changedCount}</strong> difference(s) between Baseline and Target.
       </div>
-      <table class="bios-table">
-        <thead>
-          <tr><th>Firmware / Hardware Field</th><th>Before (Baseline)</th><th>After (${state.diffTarget ? "Uploaded JSON" : "Current Live Scan"})</th><th>Status</th></tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
+      <div class="table-card">
+        <table class="bios-table">
+          <thead>
+            <tr><th>Field</th><th>Before (Baseline)</th><th>After (${state.diffTarget ? "Uploaded JSON" : "Current Scan"})</th><th>Status</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
     `;
   }
 
   panelContent.innerHTML = `
-    <div class="section-heading">BIOS Snapshot Diff — Before / After Update Comparison</div>
     <div class="search-bar">
-      <label class="bios-btn" style="display:inline-flex;align-items:center;gap:6px;">
+      <label class="control-btn" style="display:inline-flex;align-items:center;">
         Load Before (.json)
         <input id="diff-before-file" type="file" accept=".json,application/json" style="display:none;">
       </label>
-      <label class="bios-btn" style="display:inline-flex;align-items:center;gap:6px;">
-        Load After (.json, optional)
+      <label class="control-btn" style="display:inline-flex;align-items:center;">
+        Load After (.json)
         <input id="diff-after-file" type="file" accept=".json,application/json" style="display:none;">
       </label>
-      <button type="button" class="bios-btn" id="diff-sample-btn">Load Sample Older BIOS</button>
-      <button type="button" class="bios-btn" id="diff-export-btn">Export Current Snapshot</button>
-      ${beforeSnap ? `<button type="button" class="bios-btn" id="diff-clear-btn">Clear</button>` : ""}
+      <button type="button" class="control-btn primary" id="diff-sample-btn">Load Sample Baseline</button>
+      <button type="button" class="control-btn" id="diff-export-btn">Export Current</button>
+      ${beforeSnap ? `<button type="button" class="control-btn" id="diff-clear-btn">Clear</button>` : ""}
     </div>
     ${tableHtml}
   `;
@@ -1691,8 +1698,8 @@ function renderDiffTab() {
   }
 
   updateHelpPanel({
-    helpTitle: "BIOS Snapshot Diff",
-    help: "Export a snapshot before updating your motherboard BIOS, then load it here after updating to verify exactly what changed across firmware version, RAM speed, Secure Boot, TPM, and SMBIOS tables."
+    helpTitle: "Snapshot Diff",
+    help: "Export a snapshot before updating your BIOS, then compare it here afterward to verify every firmware and security change."
   });
 }
 
@@ -1701,22 +1708,21 @@ function readSnapshotFile(file, onParsed) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const parsed = JSON.parse(String(reader.result));
-      onParsed(parsed);
+      onParsed(JSON.parse(String(reader.result)));
     } catch {
-      openInfoModal("Invalid Snapshot JSON", "The selected file could not be parsed as a valid BIOScope JSON snapshot.");
+      openInfoModal("Invalid Snapshot File", "The selected file could not be parsed as a valid BIOScope JSON snapshot.");
     }
   };
   reader.readAsText(file);
 }
 
 // ==========================================================================
-// Native Modals (Option Picker, Help, Defaults, Save & Exit, Reboot UEFI)
+// Native Modals
 // ==========================================================================
 function openInfoModal(title, message) {
   modalTitle.textContent = title;
-  modalBody.innerHTML = `<p>${escapeHtml(message)}</p>`;
-  modalActions.innerHTML = `<button type="submit" value="ok" class="modal-btn primary" autofocus>OK</button>`;
+  modalBody.innerHTML = `<p style="margin:0;">${escapeHtml(message)}</p>`;
+  modalActions.innerHTML = `<button type="submit" value="ok" class="modal-btn primary" autofocus>Done</button>`;
   biosModal.showModal();
 }
 
@@ -1726,19 +1732,19 @@ function openSettingPicker(key) {
 
   modalTitle.textContent = def.label;
   modalBody.innerHTML = `
-    <p style="margin-top:0;color:var(--text-muted);">${escapeHtml(def.help)}</p>
+    <p style="margin:0 0 12px;">${escapeHtml(def.help)}</p>
     <div class="modal-option-list">
       ${def.options
         .map((opt, idx) => {
           const active = state.settings[key] === opt;
           return `<button type="button" class="modal-option-btn ${active ? "active" : ""}" data-opt-idx="${idx}">
-            ${active ? "▶ " : ""}${escapeHtml(formatSettingValue(opt))}
+            ${escapeHtml(formatSettingValue(opt))}
           </button>`;
         })
         .join("")}
     </div>
   `;
-  modalActions.innerHTML = `<button type="submit" value="cancel" class="modal-btn">Cancel (Esc)</button>`;
+  modalActions.innerHTML = `<button type="submit" value="cancel" class="modal-btn">Cancel</button>`;
 
   modalBody.querySelectorAll(".modal-option-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1759,35 +1765,35 @@ function openSettingPicker(key) {
 }
 
 function openHelpModal() {
-  modalTitle.textContent = "BIOScope General Help & Shortcuts";
+  modalTitle.textContent = "Keyboard Shortcuts";
   modalBody.innerHTML = `
-    <p><strong>BIOScope</strong> scans your real Windows/Linux SMBIOS tables, UEFI boot entries, hardware topology, and live sensors inside an interactive BIOS/UEFI interface.</p>
-    <table class="bios-table">
-      <tbody>
-        <tr><td><strong>← / →</strong></td><td>Switch between BIOS tabs</td></tr>
-        <tr><td><strong>↑ / ↓</strong></td><td>Select item in current tab</td></tr>
-        <tr><td><strong>Enter</strong></td><td>Open setting options or execute action</td></tr>
-        <tr><td><strong>+ / -</strong></td><td>Cycle setting value or reorder UEFI boot priority</td></tr>
-        <tr><td><strong>F1</strong></td><td>Show this Help dialog</td></tr>
-        <tr><td><strong>F6</strong></td><td>Toggle PC Speaker POST/Menu audio</td></tr>
-        <tr><td><strong>F7</strong></td><td>Cycle 5 OEM Skins (Classic, UEFI, ROG, MSI, ThinkPad)</td></tr>
-        <tr><td><strong>F8</strong></td><td>Toggle Retro CRT Scanlines</td></tr>
-        <tr><td><strong>F9</strong></td><td>Load Optimized Defaults (Sandbox)</td></tr>
-        <tr><td><strong>F10</strong></td><td>Save Changes &amp; Simulate Reboot</td></tr>
-        <tr><td><strong>Esc</strong></td><td>Close active dialog</td></tr>
-      </tbody>
-    </table>
-    <p style="margin-bottom:0;color:var(--text-muted);font-size:12px;">
-      Safety Note: Modifying settings in BIOScope runs in <strong>Sandbox Mode</strong> and never writes directly to physical motherboard NVRAM.
+    <div class="table-card">
+      <table class="bios-table">
+        <tbody>
+          <tr><td class="mono"><strong>← / →</strong></td><td>Switch sections</td></tr>
+          <tr><td class="mono"><strong>↑ / ↓</strong></td><td>Select row</td></tr>
+          <tr><td class="mono"><strong>Enter</strong></td><td>Open setting or run action</td></tr>
+          <tr><td class="mono"><strong>+ / -</strong></td><td>Cycle value or reorder boot priority</td></tr>
+          <tr><td class="mono"><strong>F1</strong></td><td>Show shortcuts</td></tr>
+          <tr><td class="mono"><strong>F6</strong></td><td>Toggle audio chime &amp; clicks</td></tr>
+          <tr><td class="mono"><strong>F7</strong></td><td>Cycle Appearance (Apple Dark / Light / Classic BIOS)</td></tr>
+          <tr><td class="mono"><strong>F8</strong></td><td>Toggle Retro CRT Scanlines</td></tr>
+          <tr><td class="mono"><strong>F9</strong></td><td>Load Optimized Defaults</td></tr>
+          <tr><td class="mono"><strong>F10</strong></td><td>Save &amp; Simulate Restart</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:12px 0 0;font-size:12px;">
+      All configuration edits run safely in Sandbox Mode and never modify physical motherboard NVRAM.
     </p>
   `;
-  modalActions.innerHTML = `<button type="submit" value="close" class="modal-btn primary" autofocus>OK</button>`;
+  modalActions.innerHTML = `<button type="submit" value="close" class="modal-btn primary" autofocus>Done</button>`;
   biosModal.showModal();
 }
 
 function openDefaultsModal() {
   modalTitle.textContent = "Load Optimized Defaults";
-  modalBody.innerHTML = `<p>Reset all Sandbox BIOS settings and Q-Fan curve to factory defaults?</p>`;
+  modalBody.innerHTML = `<p style="margin:0;">Reset all Sandbox BIOS settings and Q-Fan curve to factory defaults?</p>`;
   modalActions.innerHTML = `
     <button type="submit" value="cancel" class="modal-btn" autofocus>Cancel</button>
     <button type="button" id="confirm-defaults-btn" class="modal-btn primary">Load Defaults</button>
@@ -1819,21 +1825,21 @@ function openDefaultsModal() {
 
 function openSaveModal() {
   const diffs = getModifiedSettings();
-  modalTitle.textContent = "Save Configuration & Simulate Reset";
+  modalTitle.textContent = "Save Changes & Simulate Restart";
   modalBody.innerHTML =
     diffs.length === 0
-      ? `<p>You have not made any changes to the BIOS settings. Replay simulated POST boot sequence?</p>`
-      : `<p>The following <strong>${diffs.length}</strong> Sandbox setting(s) will be applied to this session:</p>
-         <table class="bios-table">
+      ? `<p style="margin:0;">No settings were modified. Replay the startup sequence?</p>`
+      : `<p style="margin:0 0 10px;">Apply <strong>${diffs.length}</strong> Sandbox setting(s) to this session:</p>
+         <div class="table-card"><table class="bios-table">
            <thead><tr><th>Setting</th><th>New Value</th></tr></thead>
            <tbody>
              ${diffs.map((diff) => `<tr><td>${escapeHtml(diff.label)}</td><td><strong>${escapeHtml(diff.to)}</strong></td></tr>`).join("")}
            </tbody>
-         </table>`;
+         </table></div>`;
 
   modalActions.innerHTML = `
-    <button type="submit" value="cancel" class="modal-btn" autofocus>No</button>
-    <button type="button" id="confirm-save-btn" class="modal-btn primary">Yes (Save &amp; Reboot)</button>
+    <button type="submit" value="cancel" class="modal-btn" autofocus>Cancel</button>
+    <button type="button" id="confirm-save-btn" class="modal-btn primary">Save &amp; Restart</button>
   `;
 
   document.getElementById("confirm-save-btn").addEventListener("click", () => {
@@ -1848,14 +1854,14 @@ function openSaveModal() {
 }
 
 function openRebootUefiModal() {
-  modalTitle.textContent = "Restart to Real Windows UEFI Firmware";
+  modalTitle.textContent = "Restart Into Windows UEFI Firmware";
   modalBody.innerHTML = `
-    <p><strong>Warning:</strong> On a live Windows host running with Administrator privileges, this will schedule a real system restart straight into your motherboard's physical UEFI Setup in <strong>5 seconds</strong> (<code>shutdown /r /fw /t 5</code>).</p>
-    <p style="color:var(--text-muted);font-size:12px;">In Demo Mode or non-Windows hosts, no reboot will be executed.</p>
+    <p style="margin:0 0 10px;">On a Windows host running as Administrator, this schedules a real restart directly into your physical motherboard UEFI Setup in <strong>5 seconds</strong> (<code>shutdown /r /fw /t 5</code>).</p>
+    <p style="margin:0;font-size:12px;">In Demo Mode or on non-Windows hosts, no reboot is performed.</p>
   `;
   modalActions.innerHTML = `
     <button type="submit" value="cancel" class="modal-btn" autofocus>Cancel</button>
-    <button type="button" id="confirm-uefi-reboot-btn" class="modal-btn danger">Confirm Restart to UEFI</button>
+    <button type="button" id="confirm-uefi-reboot-btn" class="modal-btn danger">Restart to UEFI</button>
   `;
 
   document.getElementById("confirm-uefi-reboot-btn").addEventListener("click", async () => {
@@ -1871,7 +1877,7 @@ function openRebootUefiModal() {
     } catch {
       openInfoModal(
         "Standalone Demo Mode",
-        "No local Rust BIOScope agent detected. Run bioscope.exe locally on Windows as Administrator to reboot directly into physical UEFI firmware."
+        "No local Rust BIOScope agent detected. Run bioscope.exe on Windows as Administrator to reboot directly into physical UEFI firmware."
       );
     }
   });
@@ -1899,24 +1905,22 @@ function exportSnapshotJson() {
 }
 
 // ==========================================================================
-// POST Splash Animation + Authentic POST Beep
+// Minimal Startup Sequence
 // ==========================================================================
 function runPostSequence() {
   state.postDismissed = false;
   biosShell.classList.add("hidden");
   postScreen.classList.remove("hidden");
   postLog.innerHTML = "";
+  postProgressFill.style.width = "0%";
 
   const snap = state.snapshot || DEMO_SNAPSHOT;
   const lines = [
-    `Firmware Vendor : ${snap.bios.vendor}`,
-    `BIOS Revision   : ${snap.bios.version} (${snap.bios.firmware_type})`,
-    `Mainboard       : ${snap.baseboard.manufacturer} ${snap.baseboard.product}`,
-    `Processor       : ${snap.cpu.brand}`,
-    `Memory Test     : ${snap.memory.total_mb} MB OK`,
-    `Hardware Scan   : ${snap.hardware_devices?.length ?? 0} devices + ${snap.smbios_tables.length} SMBIOS structures (${snap.scan_duration_ms ?? 1} ms) [OK]`,
-    `Firmware Audit  : Grade ${snap.audit?.grade ?? "A"} (${snap.audit?.score ?? 100}/100) [OK]`,
-    `Entering BIOScope Setup Utility...`
+    `${snap.bios.vendor} • v${snap.bios.version} (${snap.bios.firmware_type})`,
+    `${snap.baseboard.manufacturer} ${snap.baseboard.product}`,
+    `${snap.cpu.brand} • ${(snap.memory.total_mb / 1024).toFixed(1)} GB RAM`,
+    `Scanned ${snap.hardware_devices?.length ?? 0} devices & ${snap.smbios_tables.length} SMBIOS tables (${snap.scan_duration_ms ?? 1} ms) [OK]`,
+    `Health Audit: Grade ${snap.audit?.grade ?? "A"} (${snap.audit?.score ?? 100}/100) [OK]`
   ];
 
   let i = 0;
@@ -1930,19 +1934,19 @@ function runPostSequence() {
       if (lines[i].includes("OK")) div.className = "post-line-ok";
       div.textContent = lines[i];
       postLog.appendChild(div);
-      if (i === 4) speaker.postBeep();
+      postProgressFill.style.width = `${Math.round(((i + 1) / lines.length) * 100)}%`;
+      if (i === 2) speaker.postBeep();
       i += 1;
     } else {
       clearInterval(timer);
-      setTimeout(dismissPost, 340);
+      setTimeout(dismissPost, 260);
     }
-  }, 175);
+  }, 145);
 }
 
 function dismissPost() {
   if (state.postDismissed) return;
   state.postDismissed = true;
-  speaker.postBeep();
   postScreen.classList.add("hidden");
   biosShell.classList.remove("hidden");
   renderCurrentTab();
@@ -2044,7 +2048,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Wire buttons & tabs
+// Wire controls
 postScreen.addEventListener("click", dismissPost);
 document.getElementById("audio-toggle-btn").addEventListener("click", () => {
   speaker.toggle();
@@ -2053,12 +2057,6 @@ document.getElementById("audio-toggle-btn").addEventListener("click", () => {
 document.getElementById("crt-toggle-btn").addEventListener("click", toggleCrt);
 document.getElementById("theme-toggle-btn").addEventListener("click", cycleTheme);
 document.getElementById("btn-help").addEventListener("click", openHelpModal);
-document.getElementById("btn-audio").addEventListener("click", () => {
-  speaker.toggle();
-  updateAudioButton();
-});
-document.getElementById("btn-theme").addEventListener("click", cycleTheme);
-document.getElementById("btn-crt").addEventListener("click", toggleCrt);
 document.getElementById("btn-defaults").addEventListener("click", openDefaultsModal);
 document.getElementById("btn-save").addEventListener("click", openSaveModal);
 document.getElementById("btn-refresh").addEventListener("click", () => {

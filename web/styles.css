@@ -1,146 +1,105 @@
 /* ==========================================================================
-   BIOScope Multi-OEM Theme Pack & Retro CRT Stylesheet
-   Skins:
-   1. classic   — Retro AMI / Award Cobalt Blue BIOS
-   2. uefi      — Modern Dark Industrial UEFI (Slate + Cyan)
-   3. rog       — ASUS ROG UEFI (Obsidian + Crimson Red)
-   4. msi       — MSI Click BIOS (Carbon + Racing Red/Amber)
-   5. thinkpad  — ThinkPad / Phoenix Retro (Light Gray + Red)
+   BIOScope Design System — Apple macOS Human Interface Guidelines Inspired
+   Themes:
+     1. apple-dark  (Default — macOS Sequoia Dark, Cupertino Precision)
+     2. apple-light (macOS Sequoia Light, Clean Alabaster & Glass)
+     3. classic     (Optional Nostalgia — 1998 AMI/Award Cobalt Blue BIOS)
    ========================================================================== */
 
 :root {
-  --font-mono: "Cascadia Mono", "Consolas", "JetBrains Mono", "Courier New", monospace;
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Mono", "JetBrains Mono", "Consolas", monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --transition: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* 1. Classic BIOS */
+/* 1. Apple Dark (Default) */
+html[data-theme="apple-dark"] {
+  --bg-canvas: #0a0a0c;
+  --bg-sidebar: rgba(24, 24, 27, 0.82);
+  --bg-header: rgba(14, 14, 17, 0.78);
+  --bg-surface: #18181b;
+  --bg-surface-hover: #222226;
+  --bg-surface-elevated: #27272a;
+  --bg-input: #141417;
+  --bg-pill: rgba(255, 255, 255, 0.08);
+  --bg-selected: rgba(10, 132, 255, 0.16);
+
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --accent: #0a84ff;
+  --accent-hover: #409cff;
+  --accent-contrast: #ffffff;
+  --status-ok: #30d158;
+  --status-warn: #ff9f0a;
+  --status-fail: #ff453a;
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --font-active: var(--font-sans);
+}
+
+/* 2. Apple Light */
+html[data-theme="apple-light"] {
+  --bg-canvas: #f5f5f7;
+  --bg-sidebar: rgba(238, 238, 242, 0.86);
+  --bg-header: rgba(245, 245, 247, 0.82);
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f2f2f7;
+  --bg-surface-elevated: #ececf1;
+  --bg-input: #ffffff;
+  --bg-pill: rgba(0, 0, 0, 0.06);
+  --bg-selected: rgba(0, 113, 227, 0.12);
+
+  --text-primary: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-tertiary: #86868b;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --accent-contrast: #ffffff;
+  --status-ok: #248a3d;
+  --status-warn: #b25000;
+  --status-fail: #d70015;
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --font-active: var(--font-sans);
+}
+
+/* 3. Optional Classic 1998 AMI BIOS Nostalgia Mode */
 html[data-theme="classic"] {
-  --bg-page: #000084;
-  --bg-panel: #b8bcc0;
-  --bg-panel-alt: #c8ccd0;
-  --bg-topbar: #0000aa;
-  --bg-tabs: #000084;
-  --bg-footer: #0000aa;
-  --bg-highlight: #0000aa;
-  --bg-side: #b8bcc0;
-  --bg-card: #cfd3d7;
-  --text-main: #000084;
-  --text-muted: #2f3640;
-  --text-topbar: #ffffff;
-  --text-highlight: #ffff55;
-  --text-accent: #8b0000;
-  --text-ok: #006400;
-  --text-warn: #8b4500;
-  --text-fail: #b91c1c;
-  --border-color: #000084;
-  --border-light: #ffffff;
-  --accent-stroke: #000084;
+  --bg-canvas: #000084;
+  --bg-sidebar: #0000aa;
+  --bg-header: #0000aa;
+  --bg-surface: #c0c4c8;
+  --bg-surface-hover: #d0d4d8;
+  --bg-surface-elevated: #b4b8bc;
+  --bg-input: #d4d8dc;
+  --bg-pill: rgba(255, 255, 255, 0.14);
+  --bg-selected: #0000aa;
+
+  --text-primary: #000084;
+  --text-secondary: #2b303a;
+  --text-tertiary: #475060;
+  --accent: #ffff55;
+  --accent-hover: #ffffff;
+  --accent-contrast: #000084;
+  --status-ok: #006400;
+  --status-warn: #8b4500;
+  --status-fail: #990000;
+  --border-hairline: #000084;
+  --border-strong: #ffffff;
+  --shadow-card: none;
+  --shadow-modal: 8px 8px 0 rgba(0, 0, 0, 0.55);
   --font-active: var(--font-mono);
-  --radius: 0px;
-}
-
-/* 2. Modern UEFI */
-html[data-theme="uefi"] {
-  --bg-page: #090d14;
-  --bg-panel: #111824;
-  --bg-panel-alt: #161f2e;
-  --bg-topbar: #0c121c;
-  --bg-tabs: #0e1522;
-  --bg-footer: #0c121c;
-  --bg-highlight: rgba(56, 189, 248, 0.16);
-  --bg-side: #0e1420;
-  --bg-card: #162032;
-  --text-main: #e2e8f0;
-  --text-muted: #94a3b8;
-  --text-topbar: #f8fafc;
-  --text-highlight: #38bdf8;
-  --text-accent: #f59e0b;
-  --text-ok: #34d399;
-  --text-warn: #fbbf24;
-  --text-fail: #f87171;
-  --border-color: #253349;
-  --border-light: #38bdf8;
-  --accent-stroke: #38bdf8;
-  --font-active: var(--font-sans);
-  --radius: 6px;
-}
-
-/* 3. ASUS ROG UEFI */
-html[data-theme="rog"] {
-  --bg-page: #0b0709;
-  --bg-panel: #140d11;
-  --bg-panel-alt: #1d1218;
-  --bg-topbar: #1a080d;
-  --bg-tabs: #12090d;
-  --bg-footer: #1a080d;
-  --bg-highlight: rgba(239, 68, 68, 0.2);
-  --bg-side: #110a0e;
-  --bg-card: #1c1217;
-  --text-main: #f3f4f6;
-  --text-muted: #a1a1aa;
-  --text-topbar: #ffffff;
-  --text-highlight: #ff4d6d;
-  --text-accent: #ef4444;
-  --text-ok: #4ade80;
-  --text-warn: #fbbf24;
-  --text-fail: #ff3b5c;
-  --border-color: #4c1d24;
-  --border-light: #ef4444;
-  --accent-stroke: #ef4444;
-  --font-active: var(--font-sans);
-  --radius: 3px;
-}
-
-/* 4. MSI Click BIOS */
-html[data-theme="msi"] {
-  --bg-page: #0d0e11;
-  --bg-panel: #16181d;
-  --bg-panel-alt: #1e2128;
-  --bg-topbar: #121418;
-  --bg-tabs: #14161b;
-  --bg-footer: #121418;
-  --bg-highlight: rgba(249, 115, 22, 0.22);
-  --bg-side: #13151a;
-  --bg-card: #1d2027;
-  --text-main: #f1f5f9;
-  --text-muted: #9ca3af;
-  --text-topbar: #ffffff;
-  --text-highlight: #fb923c;
-  --text-accent: #ea580c;
-  --text-ok: #22c55e;
-  --text-warn: #facc15;
-  --text-fail: #ef4444;
-  --border-color: #343946;
-  --border-light: #f97316;
-  --accent-stroke: #f97316;
-  --font-active: var(--font-sans);
-  --radius: 4px;
-}
-
-/* 5. ThinkPad / Phoenix Retro */
-html[data-theme="thinkpad"] {
-  --bg-page: #d4d4d4;
-  --bg-panel: #e5e5e5;
-  --bg-panel-alt: #d9d9d9;
-  --bg-topbar: #1f1f1f;
-  --bg-tabs: #2b2b2b;
-  --bg-footer: #1f1f1f;
-  --bg-highlight: #1f1f1f;
-  --bg-side: #dcdcdc;
-  --bg-card: #efefef;
-  --text-main: #18181b;
-  --text-muted: #52525b;
-  --text-topbar: #f4f4f5;
-  --text-highlight: #ffffff;
-  --text-accent: #dc2626;
-  --text-ok: #15803d;
-  --text-warn: #b45309;
-  --text-fail: #b91c1c;
-  --border-color: #71717a;
-  --border-light: #dc2626;
-  --accent-stroke: #dc2626;
-  --font-active: var(--font-mono);
-  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
 }
 
 *,
@@ -154,19 +113,29 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--bg-page);
-  color: var(--text-main);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
   font-family: var(--font-active);
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .hidden {
   display: none !important;
 }
 
+.mono {
+  font-family: var(--font-mono);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ==========================================================================
-   Optional Retro CRT Scanline Overlay
+   Optional CRT Scanlines (F8)
    ========================================================================== */
 .crt-overlay {
   display: none;
@@ -175,8 +144,8 @@ body {
   z-index: 9999;
   pointer-events: none;
   background:
-    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
-    radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.35) 100%);
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%),
+    radial-gradient(circle at center, transparent 64%, rgba(0, 0, 0, 0.32) 100%);
   background-size: 100% 3px, 100% 100%;
 }
 
@@ -184,269 +153,425 @@ html[data-crt="on"] .crt-overlay {
   display: block;
 }
 
-html[data-crt="on"] .bios-shell {
-  text-shadow: 0 0 1px rgba(255, 255, 255, 0.16);
-}
-
 /* ==========================================================================
-   POST Boot Screen
+   Minimal Apple-Style Boot Splash
    ========================================================================== */
 .post-screen {
   position: fixed;
   inset: 0;
   background: #000000;
-  color: #d4d4d4;
-  font-family: var(--font-mono);
-  padding: 28px 36px;
+  color: #f5f5f7;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   z-index: 50;
   cursor: pointer;
+  padding: 24px;
 }
 
 .post-inner {
-  max-width: 960px;
   width: 100%;
-  margin: 0 auto;
+  max-width: 440px;
   display: flex;
   flex-direction: column;
-  height: 100%;
-}
-
-.post-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 24px;
-}
-
-.post-brand {
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.post-sub {
-  color: #9ca3af;
-  margin-top: 4px;
-}
-
-.post-badge {
-  border: 2px solid #eab308;
-  color: #eab308;
-  padding: 6px 12px;
+  align-items: center;
   text-align: center;
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.08em;
 }
 
-.post-badge span {
-  display: block;
-  font-size: 10px;
-  color: #fde047;
+.post-glyph {
+  color: #f5f5f7;
+  margin-bottom: 14px;
+  opacity: 0.92;
+}
+
+.post-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: 20px;
+}
+
+.post-progress-track {
+  width: 220px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.post-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #f5f5f7;
+  border-radius: 999px;
+  transition: width 160ms ease;
 }
 
 .post-log {
-  flex: 1;
-  white-space: pre-wrap;
-  font-size: 14px;
-  line-height: 1.65;
-  color: #e5e7eb;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #a1a1aa;
+  min-height: 120px;
 }
 
 .post-line-ok {
-  color: #4ade80;
+  color: #30d158;
 }
 
 .post-footer {
-  border-top: 1px solid #333;
-  padding-top: 12px;
-  color: #facc15;
-  font-size: 13px;
+  margin-top: 18px;
+  font-size: 12px;
+  color: #71717a;
 }
 
 /* ==========================================================================
-   Main BIOS Shell Layout
+   Main Split-View Shell (macOS System Settings)
    ========================================================================== */
-.bios-shell {
-  display: flex;
-  flex-direction: column;
+.app-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
   height: 100vh;
   max-height: 100vh;
   overflow: hidden;
+  background: var(--bg-canvas);
 }
 
-.bios-topbar {
-  background: var(--bg-topbar);
-  color: var(--text-topbar);
-  padding: 8px 16px;
+/* Sidebar */
+.app-sidebar {
+  background: var(--bg-sidebar);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-right: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px 12px;
+  overflow-y: auto;
+}
+
+html[data-theme="classic"] .app-sidebar {
+  color: #ffffff;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 14px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--bg-pill);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="classic"] .brand-sub,
+html[data-theme="classic"] .nav-group-label,
+html[data-theme="classic"] .bios-tab {
+  color: #e2e8f0;
+}
+
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  padding: 12px 10px 4px;
+  letter-spacing: 0.02em;
+}
+
+.nav-group-label:first-child {
+  padding-top: 4px;
+}
+
+.bios-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: background var(--transition), color var(--transition);
+}
+
+.bios-tab:hover {
+  background: var(--bg-pill);
+}
+
+.bios-tab.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.nav-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.bios-tab.active .nav-dot {
+  opacity: 1;
+}
+
+.nav-pill {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-pill);
+}
+
+.bios-tab.active .nav-pill {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Sidebar Telemetry Block */
+.sidebar-telemetry {
+  margin-top: 12px;
+  padding: 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+}
+
+.tele-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  border-bottom: 2px solid var(--border-color);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.tele-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.tele-lbl {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+}
+
+.tele-metrics strong {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tele-mem-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.tele-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-pill);
+  overflow: hidden;
+}
+
+.tele-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 350ms ease;
+}
+
+.tele-source {
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Right Content Column (Header + Main Canvas + Footer)
+   ========================================================================== */
+.app-content-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 28px;
+  background: var(--bg-header);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--border-hairline);
   flex-wrap: wrap;
 }
 
-.topbar-left,
-.topbar-right {
+html[data-theme="classic"] .app-header,
+html[data-theme="classic"] .app-footer {
+  color: #ffffff;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.header-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+html[data-theme="classic"] .header-subtitle {
+  color: #cbd5e1;
+}
+
+.header-controls {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.topbar-title {
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.03em;
+.meta-chip {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  background: var(--bg-pill);
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
 }
 
-.topbar-meta {
+.control-btn {
+  appearance: none;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
   font-size: 12px;
-  opacity: 0.85;
-  font-family: var(--font-mono);
-}
-
-.topbar-clock {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 13px;
-  padding: 2px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: var(--radius);
-}
-
-.status-pill {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: var(--radius);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.status-live {
-  background: #14532d;
-  color: #86efac;
-  border: 1px solid #22c55e;
-}
-
-.status-partial {
-  background: #713f12;
-  color: #fde047;
-  border: 1px solid #eab308;
-}
-
-.status-demo {
-  background: #1e3a8a;
-  color: #93c5fd;
-  border: 1px solid #3b82f6;
-}
-
-.status-sandbox {
-  background: rgba(255, 255, 255, 0.12);
-  color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.topbar-btn {
-  background: transparent;
-  color: var(--text-topbar);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  padding: 3px 9px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  border-radius: var(--radius);
+  transition: background var(--transition), border-color var(--transition), transform 90ms ease;
 }
 
-.topbar-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
+.control-btn:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
 }
 
-/* Tabs */
-.bios-tabs {
-  background: var(--bg-tabs);
-  display: flex;
-  gap: 2px;
-  padding: 6px 14px 0;
-  border-bottom: 2px solid var(--border-color);
-  overflow-x: auto;
+.control-btn:active {
+  transform: scale(0.98);
 }
 
-.bios-tab {
-  background: transparent;
-  color: #cbd5e1;
-  border: none;
-  padding: 7px 13px;
-  font-family: var(--font-active);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  border-top-left-radius: var(--radius);
-  border-top-right-radius: var(--radius);
+.control-btn.primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+  font-weight: 600;
 }
 
-html[data-theme="classic"] .bios-tab.active,
-html[data-theme="thinkpad"] .bios-tab.active {
-  background: var(--bg-panel);
-  color: var(--text-main);
+.control-btn.primary:hover {
+  background: var(--accent-hover);
 }
 
-html[data-theme="uefi"] .bios-tab,
-html[data-theme="rog"] .bios-tab,
-html[data-theme="msi"] .bios-tab {
-  color: #94a3b8;
-  border-bottom: 2px solid transparent;
-}
-
-html[data-theme="uefi"] .bios-tab.active,
-html[data-theme="rog"] .bios-tab.active,
-html[data-theme="msi"] .bios-tab.active {
-  background: var(--bg-panel);
-  color: var(--text-highlight);
-  border-bottom: 2px solid var(--border-light);
-}
-
-/* Workspace */
-.bios-workspace {
+/* Main Scrollable Canvas */
+.app-main {
   flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  overflow: hidden;
-  background: var(--bg-panel);
-}
-
-.bios-main-panel {
   overflow-y: auto;
-  padding: 16px 20px;
-  border-right: 2px solid var(--border-color);
+  padding: 24px 28px 32px;
 }
 
-.bios-side-panel {
-  background: var(--bg-side);
-  padding: 14px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.panel-container {
+  max-width: 920px;
+  margin: 0 auto;
 }
 
-/* Section Headers & Rows */
+/* ==========================================================================
+   Apple Grouped Inset Lists & Sections
+   ========================================================================== */
 .section-heading {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 22px 0 8px 4px;
+  letter-spacing: 0.01em;
+}
+
+html[data-theme="classic"] .section-heading {
+  color: #ffff55;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-accent);
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 4px;
-  margin: 14px 0 8px;
 }
 
 .section-heading:first-child {
@@ -454,164 +579,94 @@ html[data-theme="msi"] .bios-tab.active {
 }
 
 .bios-list {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
 }
 
 .bios-row {
   display: grid;
-  grid-template-columns: minmax(200px, 1.15fr) minmax(150px, 1fr);
+  grid-template-columns: minmax(190px, 1.15fr) minmax(150px, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 6px 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  gap: 16px;
+  padding: 11px 16px;
   cursor: pointer;
   user-select: none;
+  border-bottom: 1px solid var(--border-hairline);
+  transition: background var(--transition);
+}
+
+.bios-row:last-child {
+  border-bottom: none;
 }
 
 .bios-row:hover {
-  border-color: var(--border-color);
+  background: var(--bg-surface-hover);
 }
 
 .bios-row.selected {
-  background: var(--bg-highlight);
-  color: var(--text-highlight);
-  border-color: var(--border-light);
+  background: var(--bg-selected);
 }
 
-.bios-row.selected .row-label,
-.bios-row.selected .row-value,
-.bios-row.selected .row-sub {
-  color: var(--text-highlight);
+html[data-theme="classic"] .bios-row.selected,
+html[data-theme="classic"] .bios-row.selected .row-label,
+html[data-theme="classic"] .bios-row.selected .row-value,
+html[data-theme="classic"] .bios-row.selected .row-sub {
+  color: #ffff55;
 }
 
 .row-label {
-  font-weight: 600;
-  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .row-sub {
   display: block;
-  font-size: 11px;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 1px;
 }
 
 .row-value {
-  font-family: var(--font-mono);
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   text-align: right;
-  color: var(--text-main);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-.row-value.editable::before {
-  content: "[ ";
-  opacity: 0.7;
+.row-value.editable {
+  color: var(--text-primary);
 }
 
 .row-value.editable::after {
-  content: " ]";
-  opacity: 0.7;
+  content: " ›";
+  color: var(--text-tertiary);
+  font-weight: 400;
+  margin-left: 4px;
 }
 
 .row-value.modified {
-  color: var(--text-accent);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .row-value.ok {
-  color: var(--text-ok);
+  color: var(--status-ok);
+  font-weight: 600;
 }
 
 .row-value.warn {
-  color: var(--text-warn);
+  color: var(--status-warn);
+  font-weight: 600;
 }
 
 .row-value.fail {
-  color: var(--text-fail);
-}
-
-/* Side Panel */
-.side-block {
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 12px;
-  border-radius: var(--radius);
-}
-
-.side-block-title {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-accent);
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 4px;
-}
-
-.help-title {
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.help-description {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.mini-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.mini-stat {
-  border: 1px solid var(--border-color);
-  padding: 6px 8px;
-  border-radius: var(--radius);
-  background: var(--bg-panel);
-}
-
-.mini-label {
-  display: block;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.mini-value {
-  font-family: var(--font-mono);
-  font-size: 14px;
-}
-
-.mini-bar-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  margin-bottom: 4px;
-  font-family: var(--font-mono);
-}
-
-.mini-bar-track {
-  height: 8px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-color);
-  overflow: hidden;
-}
-
-.mini-bar-fill {
-  height: 100%;
-  background: var(--accent-stroke);
-  transition: width 0.35s ease;
-}
-
-.changes-counter {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--status-fail);
+  font-weight: 600;
 }
 
 /* ==========================================================================
@@ -620,53 +675,55 @@ html[data-theme="msi"] .bios-tab.active {
 .audit-hero {
   display: flex;
   align-items: center;
-  gap: 18px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  margin-bottom: 14px;
+  gap: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 18px;
   flex-wrap: wrap;
 }
 
 .audit-grade-box {
-  min-width: 82px;
-  height: 82px;
-  border: 2px solid var(--accent-stroke);
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius);
-  background: var(--bg-panel);
 }
 
 .audit-grade-letter {
-  font-size: 32px;
-  font-weight: 800;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1;
-  color: var(--accent-stroke);
-  font-family: var(--font-mono);
+  color: var(--accent);
 }
 
 .audit-grade-score {
-  font-size: 12px;
+  font-size: 11px;
+  color: var(--text-secondary);
   font-family: var(--font-mono);
-  color: var(--text-muted);
   margin-top: 4px;
 }
 
 .audit-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
 }
 
 .audit-card {
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 12px;
-  border-radius: var(--radius);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -680,53 +737,58 @@ html[data-theme="msi"] .bios-tab.active {
 }
 
 .audit-badge {
-  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
   text-transform: uppercase;
-  border-radius: var(--radius);
+  letter-spacing: 0.03em;
 }
 
 .audit-badge.pass {
-  background: #14532d;
-  color: #86efac;
-  border: 1px solid #22c55e;
+  background: rgba(48, 209, 88, 0.14);
+  color: var(--status-ok);
 }
 
 .audit-badge.warn {
-  background: #713f12;
-  color: #fde047;
-  border: 1px solid #eab308;
+  background: rgba(255, 159, 10, 0.16);
+  color: var(--status-warn);
 }
 
 .audit-badge.fail {
-  background: #7f1d1d;
-  color: #fca5a5;
-  border: 1px solid #ef4444;
+  background: rgba(255, 69, 58, 0.16);
+  color: var(--status-fail);
 }
 
 .audit-badge.info {
-  background: #1e3a8a;
-  color: #93c5fd;
-  border: 1px solid #3b82f6;
+  background: rgba(10, 132, 255, 0.14);
+  color: var(--accent);
 }
 
 /* ==========================================================================
-   Board Explorer (Interactive SVG Motherboard Map)
+   Board Explorer (Apple Space-Black Schematic)
    ========================================================================== */
 .board-layout {
   display: grid;
   grid-template-columns: minmax(290px, 1.25fr) minmax(240px, 1fr);
-  gap: 14px;
+  gap: 16px;
   align-items: start;
 }
 
-.board-svg-wrap {
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 12px;
-  border-radius: var(--radius);
+.board-svg-wrap,
+.board-detail-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.board-detail-card h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .mobo-svg {
@@ -737,84 +799,104 @@ html[data-theme="msi"] .bios-tab.active {
 
 .mobo-zone {
   cursor: pointer;
-  transition: opacity 0.15s ease, stroke-width 0.15s ease;
+  transition: opacity var(--transition);
 }
 
 .mobo-zone:hover {
-  opacity: 0.92;
-  filter: brightness(1.15);
+  opacity: 0.88;
 }
 
-.mobo-zone.active-zone rect {
-  stroke: #facc15 !important;
-  stroke-width: 3 !important;
-}
-
-.board-detail-card {
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 14px;
-  border-radius: var(--radius);
-}
-
-.board-detail-card h3 {
-  margin: 0 0 8px;
-  color: var(--text-accent);
-  font-size: 15px;
+.mobo-zone.active-zone rect.zone-frame {
+  stroke: var(--accent) !important;
+  stroke-width: 2.5 !important;
 }
 
 /* ==========================================================================
-   Monitor & Q-Fan Curve Editor
+   Monitor & Q-Fan Curve
    ========================================================================== */
+.sensor-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.sensor-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.sensor-pill.real {
+  background: rgba(48, 209, 88, 0.16);
+  color: var(--status-ok);
+}
+
+.sensor-pill.sim {
+  background: rgba(255, 159, 10, 0.16);
+  color: var(--status-warn);
+}
+
 .monitor-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .monitor-card {
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 10px 12px;
-  border-radius: var(--radius);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
 }
 
 .monitor-card-label {
-  font-size: 11px;
-  color: var(--text-muted);
-  text-transform: uppercase;
+  font-size: 11.5px;
+  color: var(--text-secondary);
 }
 
 .monitor-card-val {
   font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   margin-top: 4px;
 }
 
 .chart-box {
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  margin-bottom: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 16px;
 }
 
 .chart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-family: var(--font-mono);
-  margin-bottom: 8px;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
   flex-wrap: wrap;
 }
 
 .sparkline-svg {
   width: 100%;
-  height: 110px;
+  height: 108px;
   display: block;
 }
 
@@ -835,98 +917,121 @@ html[data-theme="msi"] .bios-tab.active {
 }
 
 .preset-row {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  display: inline-flex;
+  gap: 4px;
+  background: var(--bg-pill);
+  padding: 3px;
+  border-radius: var(--radius-sm);
 }
 
 /* ==========================================================================
-   SMBIOS, Diff & Tables
+   Tables, Search, Buttons, Hex Dump
    ========================================================================== */
 .search-bar {
   display: flex;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
   align-items: center;
 }
 
 .bios-input {
   flex: 1;
-  min-width: 180px;
-  padding: 6px 10px;
-  font-family: var(--font-mono);
+  min-width: 200px;
+  padding: 8px 12px;
+  font-family: inherit;
   font-size: 13px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-main);
-  border-radius: var(--radius);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.bios-input:focus {
+  border-color: var(--accent);
 }
 
 .bios-btn {
+  appearance: none;
   padding: 6px 12px;
-  font-family: var(--font-mono);
+  font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-main);
+  font-weight: 500;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   cursor: pointer;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition), color var(--transition);
 }
 
-.bios-btn:hover,
+.bios-btn:hover {
+  background: var(--bg-surface-hover);
+}
+
 .bios-btn.active {
-  background: var(--bg-highlight);
-  color: var(--text-highlight);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+  font-weight: 600;
 }
 
-.bios-btn.danger {
-  border-color: var(--text-fail);
-  color: var(--text-fail);
+.table-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
 }
 
 .bios-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .bios-table th,
 .bios-table td {
-  border: 1px solid var(--border-color);
-  padding: 6px 8px;
+  padding: 9px 12px;
   text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.bios-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .bios-table th {
-  background: var(--bg-card);
-  color: var(--text-accent);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface-elevated);
 }
 
 .bios-table tbody tr.smbios-row {
   cursor: pointer;
+  transition: background var(--transition);
 }
 
 .bios-table tbody tr.smbios-row:hover {
-  background: rgba(128, 128, 128, 0.14);
+  background: var(--bg-surface-hover);
 }
 
 .bios-table tbody tr.smbios-row.active-hex {
-  background: var(--bg-highlight);
-  color: var(--text-highlight);
+  background: var(--bg-selected);
 }
 
 .diff-changed {
-  background: rgba(245, 158, 11, 0.15);
+  background: rgba(255, 159, 10, 0.1);
 }
 
 .hex-inspector {
-  margin-top: 14px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  border-radius: var(--radius);
+  margin-top: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
@@ -935,137 +1040,117 @@ html[data-theme="msi"] .bios-tab.active {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border-color);
-  background: var(--bg-panel-alt);
-  font-family: var(--font-mono);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-surface-elevated);
   font-size: 12px;
   flex-wrap: wrap;
 }
 
 .hex-dump {
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px 14px;
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.6;
   overflow-x: auto;
   white-space: pre;
-  color: var(--text-main);
+  color: var(--text-primary);
 }
 
 .hex-offset {
-  color: var(--text-accent);
-  font-weight: 700;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .hex-ascii {
-  color: var(--text-ok);
+  color: var(--status-ok);
 }
 
-.sensor-source-tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-bottom: 8px;
-  padding: 3px 6px;
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius);
-}
-
-.sensor-banner {
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  margin-bottom: 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.sensor-pill {
-  padding: 2px 8px;
-  font-weight: 700;
-  border-radius: var(--radius);
-}
-
-.sensor-pill.real {
-  background: #14532d;
-  color: #86efac;
-  border: 1px solid #22c55e;
-}
-
-.sensor-pill.sim {
-  background: #713f12;
-  color: #fde047;
-  border: 1px solid #eab308;
-}
-
-/* Boot Priority Actions */
 .boot-controls {
   display: inline-flex;
   gap: 4px;
-  margin-left: 8px;
+  margin-left: 10px;
 }
 
 .boot-mini-btn {
-  padding: 2px 6px;
-  font-family: var(--font-mono);
+  padding: 2px 7px;
   font-size: 11px;
-  border: 1px solid currentColor;
-  background: transparent;
-  color: inherit;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
-/* Footer */
-.bios-footer {
-  background: var(--bg-footer);
-  color: var(--text-topbar);
-  padding: 7px 14px;
+.boot-mini-btn:hover {
+  border-color: var(--accent);
+}
+
+/* ==========================================================================
+   Bottom Contextual Bar
+   ========================================================================== */
+.app-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  border-top: 2px solid var(--border-color);
-  font-family: var(--font-mono);
+  gap: 14px;
+  padding: 10px 28px;
+  background: var(--bg-header);
+  border-top: 1px solid var(--border-hairline);
   font-size: 12px;
   flex-wrap: wrap;
 }
 
-.key-hints {
+.footer-help {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.footer-help strong {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.footer-help span {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.bios-footer kbd {
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  padding: 1px 5px;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 11px;
-}
-
-.footer-action {
-  background: transparent;
+.footer-link {
+  appearance: none;
   border: none;
-  color: inherit;
+  background: transparent;
+  color: var(--text-secondary);
   font-family: inherit;
-  font-size: inherit;
+  font-size: 12px;
   cursor: pointer;
   padding: 2px 4px;
 }
 
-.footer-action:hover {
-  text-decoration: underline;
+.footer-link:hover {
+  color: var(--text-primary);
+}
+
+.app-footer kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-pill);
+  border: 1px solid var(--border-hairline);
+  margin-right: 3px;
 }
 
 /* ==========================================================================
@@ -1073,37 +1158,39 @@ html[data-theme="msi"] .bios-tab.active {
    ========================================================================== */
 dialog:modal {
   overscroll-behavior: contain;
-  border: 2px solid var(--border-color);
-  background: var(--bg-panel);
-  color: var(--text-main);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   padding: 0;
-  max-width: 540px;
+  max-width: 500px;
   width: calc(100% - 32px);
-  border-radius: var(--radius);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.68);
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
 .modal-frame {
-  padding: 16px 18px;
+  padding: 20px 22px;
 }
 
 .modal-title {
   margin: 0 0 10px;
-  font-size: 16px;
-  color: var(--text-accent);
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 6px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .modal-body {
   font-size: 13px;
-  margin-bottom: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
   max-height: 55vh;
   overflow-y: auto;
 }
@@ -1116,20 +1203,23 @@ dialog::backdrop {
 
 .modal-option-btn {
   text-align: left;
-  padding: 8px 10px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-main);
-  font-family: var(--font-mono);
-  font-weight: 700;
+  padding: 9px 12px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
 }
 
-.modal-option-btn.active,
-.modal-option-btn:hover {
-  background: var(--bg-highlight);
-  color: var(--text-highlight);
+.modal-option-btn.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+  font-weight: 600;
 }
 
 .modal-actions {
@@ -1139,34 +1229,55 @@ dialog::backdrop {
 }
 
 .modal-btn {
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-main);
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
   cursor: pointer;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
 }
 
 .modal-btn.primary {
-  background: var(--bg-highlight);
-  color: var(--text-highlight);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+  font-weight: 600;
 }
 
 .modal-btn.danger {
-  background: #7f1d1d;
-  color: #fecaca;
-  border-color: #ef4444;
+  background: var(--status-fail);
+  color: #ffffff;
+  border-color: transparent;
+  font-weight: 600;
 }
 
 @media (max-width: 900px) {
-  .bios-workspace,
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .app-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 10px 14px;
+  }
+  .sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .nav-group-label,
+  .sidebar-telemetry {
+    display: none;
+  }
+  .app-content-column {
+    height: auto;
+    min-height: 0;
+  }
   .board-layout {
     grid-template-columns: 1fr;
-  }
-  .bios-main-panel {
-    border-right: none;
-    border-bottom: 2px solid var(--border-color);
   }
 }
