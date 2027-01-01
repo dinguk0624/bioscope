@@ -9,11 +9,11 @@ Inspect real SMBIOS tables, UEFI boot order, firmware security, motherboard topo
 
 <br>
 
-[![Try Live Web Demo](https://img.shields.io/badge/Try%20Live%20Web%20Demo-Open%20in%20Browser-0A84FF?style=for-the-badge)](https://dinguk0624.github.io/bioscope/)
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-bioscope.exe-18181B?style=for-the-badge)](https://github.com/dinguk0624/bioscope/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-bioscope.exe-0A84FF?style=for-the-badge)](https://github.com/dinguk0624/bioscope/releases/latest)
+[![Rust](https://img.shields.io/badge/Built%20with-Rust-18181B?style=for-the-badge)](https://www.rust-lang.org/)
 
 <p>
-  <a href="https://dinguk0624.github.io/bioscope/">Live Demo</a> ·
+  <a href="#demo">Demo</a> ·
   <a href="https://github.com/dinguk0624/bioscope/releases">Windows Downloads</a> ·
   <a href="#quick-start-windows">Quick Start</a> ·
   <a href="#architecture">Architecture</a>
@@ -23,13 +23,13 @@ Inspect real SMBIOS tables, UEFI boot order, firmware security, motherboard topo
 
 ---
 
-## Live Web Demo
+## Demo
 
-Try **BIOScope** instantly in your browser without downloading anything:
+<div align="center">
+  <img src="assets/demo.gif" alt="BIOScope Interactive Walkthrough — Auto-Match MSI/ASUS OEM BIOS, Health Audit, Board Explorer, Q-Fan Curve, SMBIOS Hex Dump, and Spec Card" width="100%">
+</div>
 
-**→ https://dinguk0624.github.io/bioscope/**
-
-The hosted web demo runs automatically in **Demo Profile** mode so you can explore the Apple Dark / Light / Classic BIOS themes, Board Explorer, Q-Fan Curve Editor, SMBIOS Hex Viewer, Spec Card export, and Snapshot Diff before running `bioscope.exe` on your Windows PC.
+*Walkthrough recorded directly from BIOScope: Startup splash → System & BIOS → Auto-Match **MSI PRO H610M-E DDR4 (MSI Click BIOS 5)** → Health Audit (`A+`) → Board Explorer → Q-Fan PWM Curve → SMBIOS Raw Hex → Apple Dark Spec Card.*
 
 ---
 
