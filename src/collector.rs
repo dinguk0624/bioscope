@@ -649,13 +649,11 @@ pub fn build_firmware_audit(
 
 fn parse_bios_year(date_str: &str) -> Option<i32> {
     for part in date_str.split(&['/', '-', '.'][..]) {
-        if part.len() == 4 {
-            if let Ok(y) = part.parse::<i32>() {
-                if (1995..=2035).contains(&y) {
+        if part.len() == 4
+            && let Ok(y) = part.parse::<i32>()
+                && (1995..=2035).contains(&y) {
                     return Some(y);
                 }
-            }
-        }
     }
     None
 }
@@ -673,8 +671,8 @@ fn scan_hardware_devices(storage: &[StorageDevice], networks: &Networks) -> Vec<
 
     #[cfg(target_os = "linux")]
     {
-        if let Ok(out) = std::process::Command::new("lspci").args(["-mm"]).output() {
-            if out.status.success() {
+        if let Ok(out) = std::process::Command::new("lspci").args(["-mm"]).output()
+            && out.status.success() {
                 let text = String::from_utf8_lossy(&out.stdout);
                 for line in text.lines().take(16) {
                     let parts: Vec<&str> = line.split('"').collect();
@@ -707,7 +705,6 @@ fn scan_hardware_devices(storage: &[StorageDevice], networks: &Networks) -> Vec<
                     }
                 }
             }
-        }
     }
 
     if !devices.iter().any(|d| d.category == "Network") {
@@ -983,8 +980,8 @@ pub fn collect_telemetry(
 
     let should_poll_lhm = match probe.lhm_available {
         None => true,
-        Some(true) => tick % 2 == 0,
-        Some(false) => tick > 0 && tick % 30 == 0,
+        Some(true) => tick.is_multiple_of(2),
+        Some(false) => tick > 0 && tick.is_multiple_of(30),
     };
 
     if should_poll_lhm {
@@ -996,8 +993,8 @@ pub fn collect_telemetry(
 
     for comp in components.iter() {
         let label = comp.label().to_lowercase();
-        if let Some(temp) = comp.temperature() {
-            if temp > 10.0 && temp < 120.0 {
+        if let Some(temp) = comp.temperature()
+            && temp > 10.0 && temp < 120.0 {
                 if (label.contains("cpu")
                     || label.contains("core")
                     || label.contains("tctl")
@@ -1013,7 +1010,6 @@ pub fn collect_telemetry(
                     real_mb_temp = Some(temp);
                 }
             }
-        }
     }
 
     let ext = probe.last_lhm_readings.as_ref();
@@ -1255,23 +1251,20 @@ fn build_synthetic_smbios_bytes(
 }
 
 fn extract_bios_info(info: &SMBiosInformation<'_>, bios: &mut BiosInfo) {
-    if let Some(vendor) = info.vendor().ok() {
-        if !vendor.trim().is_empty() {
+    if let Some(vendor) = info.vendor().ok()
+        && !vendor.trim().is_empty() {
             bios.vendor = vendor.trim().to_string();
         }
-    }
-    if let Some(version) = info.version().ok() {
-        if !version.trim().is_empty() {
+    if let Some(version) = info.version().ok()
+        && !version.trim().is_empty() {
             bios.version = version.trim().to_string();
         }
-    }
-    if let Some(date) = info.release_date().ok() {
-        if !date.trim().is_empty() {
+    if let Some(date) = info.release_date().ok()
+        && !date.trim().is_empty() {
             bios.release_date = date.trim().to_string();
         }
-    }
-    if let Some(ext) = info.characteristics_extension1() {
-        if ext.uefi_specification_is_supported() {
+    if let Some(ext) = info.characteristics_extension1()
+        && ext.uefi_specification_is_supported() {
             bios.firmware_type = "UEFI".to_string();
             if !bios
                 .characteristics
@@ -1282,12 +1275,10 @@ fn extract_bios_info(info: &SMBiosInformation<'_>, bios: &mut BiosInfo) {
                     .push("UEFI Specification Supported".to_string());
             }
         }
-    }
-    if let Some(ext0) = info.characteristics_extension0() {
-        if ext0.acpi_is_supported() && !bios.characteristics.iter().any(|c| c == "ACPI Supported") {
+    if let Some(ext0) = info.characteristics_extension0()
+        && ext0.acpi_is_supported() && !bios.characteristics.iter().any(|c| c == "ACPI Supported") {
             bios.characteristics.push("ACPI Supported".to_string());
         }
-    }
 }
 
 fn extract_system_info(sys_info: &SMBiosSystemInformation<'_>) -> String {
@@ -1297,26 +1288,22 @@ fn extract_system_info(sys_info: &SMBiosSystemInformation<'_>) -> String {
 }
 
 fn extract_baseboard_info(bb: &SMBiosBaseboardInformation<'_>, out: &mut BaseboardInfo) {
-    if let Some(m) = bb.manufacturer().ok() {
-        if !m.trim().is_empty() {
+    if let Some(m) = bb.manufacturer().ok()
+        && !m.trim().is_empty() {
             out.manufacturer = m.trim().to_string();
         }
-    }
-    if let Some(p) = bb.product().ok() {
-        if !p.trim().is_empty() {
+    if let Some(p) = bb.product().ok()
+        && !p.trim().is_empty() {
             out.product = p.trim().to_string();
         }
-    }
-    if let Some(v) = bb.version().ok() {
-        if !v.trim().is_empty() {
+    if let Some(v) = bb.version().ok()
+        && !v.trim().is_empty() {
             out.version = v.trim().to_string();
         }
-    }
-    if let Some(s) = bb.serial_number().ok() {
-        if !s.trim().is_empty() {
+    if let Some(s) = bb.serial_number().ok()
+        && !s.trim().is_empty() {
             out.serial_number = s.trim().to_string();
         }
-    }
 }
 
 fn extract_chassis_info(chassis: &SMBiosSystemChassisInformation<'_>, out: &mut BaseboardInfo) {
@@ -1412,7 +1399,7 @@ fn detect_firmware_type() -> String {
         if std::path::Path::new("/sys/firmware/efi").exists() {
             return "UEFI".to_string();
         }
-        return "Legacy BIOS / Container".to_string();
+        "Legacy BIOS / Container".to_string()
     }
     #[cfg(target_os = "windows")]
     {
@@ -1909,3 +1896,128 @@ pub fn build_demo_snapshot() -> SystemSnapshot {
         },
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn board(manufacturer: &str, product: &str) -> BaseboardInfo {
+        BaseboardInfo {
+            manufacturer: manufacturer.to_string(),
+            product: product.to_string(),
+            version: "1.0".to_string(),
+            serial_number: "TEST".to_string(),
+            chassis_type: "Desktop".to_string(),
+        }
+    }
+
+    fn bios(vendor: &str, firmware_type: &str) -> BiosInfo {
+        BiosInfo {
+            vendor: vendor.to_string(),
+            version: "1.00".to_string(),
+            release_date: "01/01/2026".to_string(),
+            firmware_type: firmware_type.to_string(),
+            smbios_version: "3.6".to_string(),
+            rom_size: "32 MB".to_string(),
+            characteristics: vec!["UEFI Supported".to_string()],
+        }
+    }
+
+    #[test]
+    fn detect_oem_bios_theme_matches_real_motherboard_vendors() {
+        let ami = bios("American Megatrends International, LLC.", "UEFI");
+
+        assert_eq!(
+            detect_oem_bios_theme(&board("Micro-Star International Co., Ltd.", "PRO H610M-E DDR4 (MS-7D48)"), &ami),
+            ("msi".to_string(), "MSI Click BIOS 5".to_string())
+        );
+        assert_eq!(
+            detect_oem_bios_theme(&board("ASUSTeK COMPUTER INC.", "ROG STRIX X670E-F GAMING WIFI"), &ami),
+            ("asus".to_string(), "ASUS UEFI BIOS Utility".to_string())
+        );
+        assert_eq!(
+            detect_oem_bios_theme(&board("Gigabyte Technology Co., Ltd.", "B650 AORUS ELITE AX"), &ami),
+            ("gigabyte".to_string(), "Gigabyte / AORUS UEFI".to_string())
+        );
+        assert_eq!(
+            detect_oem_bios_theme(&board("ASRock", "B650M Pro RS"), &ami),
+            ("asrock".to_string(), "ASRock UEFI Utility".to_string())
+        );
+        assert_eq!(
+            detect_oem_bios_theme(&board("LENOVO", "ThinkPad X1 Carbon Gen 12"), &ami),
+            ("thinkpad".to_string(), "Lenovo / ThinkPad UEFI".to_string())
+        );
+        assert_eq!(
+            detect_oem_bios_theme(&board("Dell Inc.", "OptiPlex 7010"), &ami),
+            ("dell".to_string(), "Dell / Alienware UEFI".to_string())
+        );
+        assert_eq!(
+            detect_oem_bios_theme(&board("HP", "OMEN 45L"), &ami),
+            ("hp".to_string(), "HP Computer Setup".to_string())
+        );
+        assert_eq!(
+            detect_oem_bios_theme(&board("Unknown OEM", "Generic Board"), &ami),
+            ("apple-dark".to_string(), "BIOScope Modern (Auto)".to_string())
+        );
+    }
+
+    #[test]
+    fn firmware_audit_distinguishes_hardened_uefi_from_degraded_legacy_host() {
+        let demo = build_demo_snapshot();
+        assert_eq!(demo.audit.grade, "A+");
+        assert!(demo.audit.score >= 90);
+
+        let legacy_bios = bios("SeaBIOS", "Legacy BIOS");
+        let single_dimm = MemoryInfo {
+            total_mb: 8192,
+            speed_mhz: Some(2133),
+            slots: vec![MemorySlot {
+                locator: "DIMM_A1".to_string(),
+                populated: true,
+                size_mb: 8192,
+                speed_mhz: Some(2133),
+                memory_type: "DDR4".to_string(),
+                manufacturer: "Generic".to_string(),
+                part_number: "GEN-8G".to_string(),
+            }],
+        };
+        let weak_sec = SecurityInfo {
+            secure_boot: "Disabled".to_string(),
+            tpm_status: "Not Detected".to_string(),
+            virtualization: "Disabled".to_string(),
+            admin_password_set: false,
+            chassis_intrusion: "Normal".to_string(),
+        };
+
+        let degraded = build_firmware_audit(&legacy_bios, &single_dimm, &weak_sec, false);
+        assert!(degraded.score < demo.audit.score);
+        assert_ne!(degraded.grade, "A+");
+        assert!(degraded.checks.iter().any(|c| c.status == "warn" || c.status == "fail"));
+    }
+
+    #[test]
+    fn demo_snapshot_and_markdown_export_satisfy_public_contract() {
+        let snap = build_demo_snapshot();
+        assert_eq!(snap.source_mode, "demo");
+        assert_eq!(snap.detected_oem_theme, "asus");
+        assert!(!snap.smbios_tables.is_empty());
+        assert!(!snap.hardware_devices.is_empty());
+
+        let md = format_snapshot_markdown(&snap);
+        assert!(md.contains("BIOScope"));
+        assert!(md.contains(&snap.baseboard.product));
+        assert!(md.contains(&snap.cpu.brand));
+    }
+
+    #[test]
+    fn boot_next_demo_mode_and_invalid_ids_are_safely_rejected() {
+        let (ok, msg) = trigger_boot_next("0001", true);
+        assert!(!ok);
+        assert!(msg.to_lowercase().contains("demo"));
+
+        let (ok_bad, msg_bad) = trigger_boot_next("0001; shutdown /r", true);
+        assert!(!ok_bad);
+        assert!(msg_bad.to_lowercase().contains("invalid"));
+    }
+}
+

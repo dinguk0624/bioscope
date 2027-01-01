@@ -225,16 +225,14 @@ fn verify_pin(state: &AppState, headers: &HeaderMap, query: &AuthQuery) -> bool 
     let Some(ref expected) = state.pin else {
         return true;
     };
-    if let Some(hdr) = headers.get("x-bioscope-pin").and_then(|v| v.to_str().ok()) {
-        if hdr == expected {
+    if let Some(hdr) = headers.get("x-bioscope-pin").and_then(|v| v.to_str().ok())
+        && hdr == expected {
             return true;
         }
-    }
-    if let Some(ref qpin) = query.pin {
-        if qpin == expected {
+    if let Some(ref qpin) = query.pin
+        && qpin == expected {
             return true;
         }
-    }
     false
 }
 
