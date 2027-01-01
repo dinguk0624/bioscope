@@ -1,321 +1,184 @@
 /* ==========================================================================
-   BIOScope Design System — Apple macOS Human Interface Guidelines Inspired
-   Themes:
-     1. apple-dark  (Default — macOS Sequoia Dark, Cupertino Precision)
-     2. apple-light (macOS Sequoia Light, Clean Alabaster & Glass)
-     3. classic     (Optional Nostalgia — 1998 AMI/Award Cobalt Blue BIOS)
+   BIOScope Design System — Unslopped (following heydamir/unslop CC BY 4.0)
+   Direction: exact, instrumented, quiet — diagnostic workbench graphite ramp,
+   4px spacing grid, IBM Plex Sans + IBM Plex Mono, nested radii, quiet chrome,
+   one easing curve, auto-matched OEM BIOS accents.
    ========================================================================== */
 
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, "Cascadia Mono", "JetBrains Mono", "Consolas", monospace;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --transition: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SF Mono", ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 200ms;
 }
 
-/* 1. Apple Dark (Default) */
-html[data-theme="apple-dark"] {
-  --bg-canvas: #0a0a0c;
-  --bg-sidebar: rgba(24, 24, 27, 0.82);
-  --bg-header: rgba(14, 14, 17, 0.78);
-  --bg-surface: #18181b;
-  --bg-surface-hover: #222226;
-  --bg-surface-elevated: #27272a;
-  --bg-input: #141417;
-  --bg-pill: rgba(255, 255, 255, 0.08);
-  --bg-selected: rgba(10, 132, 255, 0.16);
-
-  --text-primary: #f5f5f7;
-  --text-secondary: #a1a1aa;
-  --text-tertiary: #71717a;
-  --accent: #0a84ff;
-  --accent-hover: #409cff;
-  --accent-contrast: #ffffff;
-  --status-ok: #30d158;
-  --status-warn: #ff9f0a;
-  --status-fail: #ff453a;
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12);
+/* Base Graphite Dark Ramp (Unslop Tokens) */
+html[data-theme="apple-dark"],
+html[data-theme="msi"],
+html[data-theme="asus"],
+html[data-theme="gigabyte"],
+html[data-theme="asrock"],
+html[data-theme="hp"] {
+  --bg-sidebar: #0f0f10;
+  --bg-canvas: #141415;
+  --bg-header: #141415;
+  --bg-surface: #19191b;
+  --bg-raised: #232325;
+  --bg-input: #141415;
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a6;
+  --text-muted: #85858b;
+  --hairline: rgba(237, 237, 237, 0.08);
+  --hairline-strong: rgba(237, 237, 237, 0.16);
+  --btn-primary-bg: #ededed;
+  --btn-primary-fg: #0f0f10;
+  --status-ok: #4cc38a;
+  --status-warn: #e5a034;
+  --status-fail: #e5484d;
+  --accent: #3b82f6;
+  --accent-fg: #ffffff;
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65);
   --font-active: var(--font-sans);
 }
 
-/* 2. Apple Light */
-html[data-theme="apple-light"] {
-  --bg-canvas: #f5f5f7;
-  --bg-sidebar: rgba(238, 238, 242, 0.86);
-  --bg-header: rgba(245, 245, 247, 0.82);
+/* Auto-Matched OEM Accents (Quiet Graphite Chrome + Authentic OEM Accent) */
+html[data-theme="msi"] {
+  --accent: #e5484d;
+  --accent-fg: #ffffff;
+}
+
+html[data-theme="asus"] {
+  --accent: #e5a034;
+  --accent-fg: #0f0f10;
+}
+
+html[data-theme="gigabyte"] {
+  --accent: #f97316;
+  --accent-fg: #0f0f10;
+}
+
+html[data-theme="asrock"] {
+  --accent: #22d3ee;
+  --accent-fg: #0f0f10;
+}
+
+html[data-theme="hp"] {
+  --accent: #38bdf8;
+  --accent-fg: #0f0f10;
+}
+
+/* Light Graphite Ramp (Apple Light & Dell) */
+html[data-theme="apple-light"],
+html[data-theme="dell"] {
+  --bg-sidebar: #f4f4f5;
+  --bg-canvas: #fafafa;
+  --bg-header: #fafafa;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #f2f2f7;
-  --bg-surface-elevated: #ececf1;
+  --bg-raised: #f4f4f5;
   --bg-input: #ffffff;
-  --bg-pill: rgba(0, 0, 0, 0.06);
-  --bg-selected: rgba(0, 113, 227, 0.12);
-
-  --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-tertiary: #86868b;
+  --text-primary: #171717;
+  --text-secondary: #525252;
+  --text-muted: #737373;
+  --hairline: rgba(23, 23, 23, 0.08);
+  --hairline-strong: rgba(23, 23, 23, 0.16);
+  --btn-primary-bg: #171717;
+  --btn-primary-fg: #ffffff;
+  --status-ok: #16a34a;
+  --status-warn: #b45309;
+  --status-fail: #dc2626;
   --accent: #0071e3;
-  --accent-hover: #0077ed;
-  --accent-contrast: #ffffff;
-  --status-ok: #248a3d;
-  --status-warn: #b25000;
-  --status-fail: #d70015;
-  --border-hairline: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.16);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --accent-fg: #ffffff;
+  --surface-highlight: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.16);
   --font-active: var(--font-sans);
 }
 
-/* 3. Optional Classic 1998 AMI BIOS Nostalgia Mode */
-html[data-theme="classic"] {
-  --bg-canvas: #000084;
-  --bg-sidebar: #0000aa;
-  --bg-header: #0000aa;
-  --bg-surface: #c0c4c8;
-  --bg-surface-hover: #d0d4d8;
-  --bg-surface-elevated: #b4b8bc;
-  --bg-input: #d4d8dc;
-  --bg-pill: rgba(255, 255, 255, 0.14);
-  --bg-selected: #0000aa;
+html[data-theme="dell"] {
+  --accent: #007db8;
+}
 
+/* Lenovo / ThinkPad Instrument Theme */
+html[data-theme="thinkpad"] {
+  --bg-sidebar: #141415;
+  --bg-canvas: #f4f4f5;
+  --bg-header: #f4f4f5;
+  --bg-surface: #ffffff;
+  --bg-raised: #e8e8ea;
+  --bg-input: #ffffff;
+  --text-primary: #171717;
+  --text-secondary: #525252;
+  --text-muted: #737373;
+  --hairline: rgba(23, 23, 23, 0.1);
+  --hairline-strong: rgba(23, 23, 23, 0.2);
+  --btn-primary-bg: #171717;
+  --btn-primary-fg: #ffffff;
+  --status-ok: #16a34a;
+  --status-warn: #b45309;
+  --status-fail: #dc2626;
+  --accent: #dc2626;
+  --accent-fg: #ffffff;
+  --surface-highlight: none;
+  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.2);
+  --font-active: var(--font-mono);
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+}
+
+html[data-theme="thinkpad"] .app-sidebar {
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a6;
+  --text-muted: #85858b;
+  --bg-surface: #1d1d1f;
+  --bg-raised: #27272a;
+  --hairline: rgba(237, 237, 237, 0.1);
+  color: #ededed;
+}
+
+/* Optional Classic 1998 AMI BIOS Nostalgia Mode */
+html[data-theme="classic"] {
+  --bg-sidebar: #000084;
+  --bg-canvas: #0000aa;
+  --bg-header: #000084;
+  --bg-surface: #c0c4c8;
+  --bg-raised: #d0d4d8;
+  --bg-input: #d4d8dc;
   --text-primary: #000084;
   --text-secondary: #2b303a;
-  --text-tertiary: #475060;
-  --accent: #ffff55;
-  --accent-hover: #ffffff;
-  --accent-contrast: #000084;
+  --text-muted: #475060;
+  --hairline: #000084;
+  --hairline-strong: #ffffff;
+  --btn-primary-bg: #ffff55;
+  --btn-primary-fg: #000084;
   --status-ok: #006400;
   --status-warn: #8b4500;
   --status-fail: #990000;
-  --border-hairline: #000084;
-  --border-strong: #ffffff;
-  --shadow-card: none;
-  --shadow-modal: 8px 8px 0 rgba(0, 0, 0, 0.55);
+  --accent: #ffff55;
+  --accent-fg: #000084;
+  --surface-highlight: none;
+  --shadow-modal: 8px 8px 0 rgba(0, 0, 0, 0.5);
   --font-active: var(--font-mono);
+  --radius-xs: 0px;
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
 }
 
-/* 4. MSI Click BIOS 5 (PRO H610M-E DDR4, MAG/MPG/MEG) */
-html[data-theme="msi"] {
-  --bg-canvas: #0b0c0f;
-  --bg-sidebar: rgba(18, 20, 25, 0.92);
-  --bg-header: rgba(15, 16, 20, 0.9);
-  --bg-surface: #15171d;
-  --bg-surface-hover: #1e212a;
-  --bg-surface-elevated: #232732;
-  --bg-input: #111318;
-  --bg-pill: rgba(255, 255, 255, 0.08);
-  --bg-selected: rgba(225, 29, 72, 0.18);
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-tertiary: #71717a;
-  --accent: #e11d48;
-  --accent-hover: #f43f5e;
-  --accent-contrast: #ffffff;
-  --status-ok: #22c55e;
-  --status-warn: #f59e0b;
-  --status-fail: #ef4444;
-  --border-hairline: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(225, 29, 72, 0.5);
-  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45);
-  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(225, 29, 72, 0.35);
-  --font-active: var(--font-sans);
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-}
-
-/* 5. ASUS UEFI BIOS Utility (ROG / TUF / Prime) */
-html[data-theme="asus"] {
-  --bg-canvas: #0b0e14;
-  --bg-sidebar: rgba(17, 21, 30, 0.9);
-  --bg-header: rgba(13, 17, 24, 0.88);
-  --bg-surface: #141923;
-  --bg-surface-hover: #1c2332;
-  --bg-surface-elevated: #222a3b;
-  --bg-input: #10141d;
-  --bg-pill: rgba(255, 255, 255, 0.08);
-  --bg-selected: rgba(245, 158, 11, 0.18);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-tertiary: #64748b;
-  --accent: #f59e0b;
-  --accent-hover: #fbbf24;
-  --accent-contrast: #0b0e14;
-  --status-ok: #34d399;
-  --status-warn: #fbbf24;
-  --status-fail: #f87171;
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(245, 158, 11, 0.45);
-  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45);
-  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(245, 158, 11, 0.3);
-  --font-active: var(--font-sans);
-  --radius-sm: 5px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-}
-
-/* 6. Gigabyte / AORUS UEFI */
-html[data-theme="gigabyte"] {
-  --bg-canvas: #0d0f12;
-  --bg-sidebar: rgba(20, 22, 27, 0.92);
-  --bg-header: rgba(16, 18, 22, 0.9);
-  --bg-surface: #171a20;
-  --bg-surface-hover: #21252e;
-  --bg-surface-elevated: #282d38;
-  --bg-input: #12151a;
-  --bg-pill: rgba(255, 255, 255, 0.08);
-  --bg-selected: rgba(255, 107, 0, 0.18);
-  --text-primary: #f3f4f6;
-  --text-secondary: #9ca3af;
-  --text-tertiary: #6b7280;
-  --accent: #ff6b00;
-  --accent-hover: #ff8533;
-  --accent-contrast: #ffffff;
-  --status-ok: #22c55e;
-  --status-warn: #facc15;
-  --status-fail: #ef4444;
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 107, 0, 0.48);
-  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45);
-  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 107, 0, 0.35);
-  --font-active: var(--font-sans);
-  --radius-sm: 4px;
-  --radius-md: 7px;
-  --radius-lg: 9px;
-}
-
-/* 7. ASRock UEFI Utility */
-html[data-theme="asrock"] {
-  --bg-canvas: #07101d;
-  --bg-sidebar: rgba(11, 22, 38, 0.92);
-  --bg-header: rgba(9, 18, 32, 0.9);
-  --bg-surface: #0f1d32;
-  --bg-surface-hover: #162946;
-  --bg-surface-elevated: #1c3354;
-  --bg-input: #0a1525;
-  --bg-pill: rgba(255, 255, 255, 0.08);
-  --bg-selected: rgba(6, 182, 212, 0.18);
-  --text-primary: #f0f9ff;
-  --text-secondary: #94a3b8;
-  --text-tertiary: #64748b;
-  --accent: #06b6d4;
-  --accent-hover: #22d3ee;
-  --accent-contrast: #06131f;
-  --status-ok: #34d399;
-  --status-warn: #fbbf24;
-  --status-fail: #f87171;
-  --border-hairline: rgba(148, 163, 184, 0.15);
-  --border-strong: rgba(6, 182, 212, 0.48);
-  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45);
-  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(6, 182, 212, 0.35);
-  --font-active: var(--font-sans);
-  --radius-sm: 4px;
-  --radius-md: 7px;
-  --radius-lg: 9px;
-}
-
-/* 8. Lenovo / ThinkPad UEFI */
-html[data-theme="thinkpad"] {
-  --bg-canvas: #e4e4e7;
-  --bg-sidebar: #18181b;
-  --bg-header: #f4f4f5;
-  --bg-surface: #ffffff;
-  --bg-surface-hover: #f4f4f5;
-  --bg-surface-elevated: #e4e4e7;
-  --bg-input: #ffffff;
-  --bg-pill: rgba(0, 0, 0, 0.07);
-  --bg-selected: rgba(220, 38, 38, 0.12);
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-tertiary: #71717a;
-  --accent: #dc2626;
-  --accent-hover: #ef4444;
-  --accent-contrast: #ffffff;
-  --status-ok: #15803d;
-  --status-warn: #b45309;
-  --status-fail: #b91c1c;
-  --border-hairline: rgba(0, 0, 0, 0.12);
-  --border-strong: rgba(0, 0, 0, 0.25);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.08);
-  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.28);
-  --font-active: var(--font-mono);
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-}
-
-html[data-theme="thinkpad"] .app-sidebar,
-html[data-theme="thinkpad"] .app-sidebar .bios-tab,
-html[data-theme="thinkpad"] .app-sidebar .brand-name {
-  color: #f4f4f5;
-}
-
-/* 9. Dell / Alienware UEFI */
-html[data-theme="dell"] {
-  --bg-canvas: #f1f5f9;
-  --bg-sidebar: #e2e8f0;
-  --bg-header: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-surface-hover: #f8fafc;
-  --bg-surface-elevated: #e2e8f0;
-  --bg-input: #ffffff;
-  --bg-pill: rgba(0, 0, 0, 0.06);
-  --bg-selected: rgba(0, 125, 184, 0.14);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #64748b;
-  --accent: #007db8;
-  --accent-hover: #0284c7;
-  --accent-contrast: #ffffff;
-  --status-ok: #15803d;
-  --status-warn: #b45309;
-  --status-fail: #dc2626;
-  --border-hairline: rgba(15, 23, 42, 0.1);
-  --border-strong: rgba(0, 125, 184, 0.4);
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.2);
-  --font-active: var(--font-sans);
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-}
-
-/* 10. HP Computer Setup */
-html[data-theme="hp"] {
-  --bg-canvas: #0b1320;
-  --bg-sidebar: rgba(14, 24, 40, 0.92);
-  --bg-header: rgba(12, 21, 35, 0.9);
-  --bg-surface: #132033;
-  --bg-surface-hover: #1b2c45;
-  --bg-surface-elevated: #223654;
-  --bg-input: #0e1929;
-  --bg-pill: rgba(255, 255, 255, 0.08);
-  --bg-selected: rgba(0, 150, 214, 0.2);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-tertiary: #64748b;
-  --accent: #0096d6;
-  --accent-hover: #38bdf8;
-  --accent-contrast: #ffffff;
-  --status-ok: #34d399;
-  --status-warn: #fbbf24;
-  --status-fail: #f87171;
-  --border-hairline: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(0, 150, 214, 0.45);
-  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.42);
-  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78);
-  --font-active: var(--font-sans);
-  --radius-sm: 5px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
+html[data-theme="classic"] .app-sidebar,
+html[data-theme="classic"] .app-header,
+html[data-theme="classic"] .app-footer {
+  --text-primary: #ffffff;
+  --text-secondary: #d4d8dc;
+  --text-muted: #b0b6be;
+  --bg-raised: #0000cc;
+  color: #ffffff;
 }
 
 *,
@@ -333,7 +196,8 @@ body {
   color: var(--text-primary);
   font-family: var(--font-active);
   font-size: 14px;
-  line-height: 1.45;
+  font-weight: 400;
+  line-height: 20px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -350,6 +214,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* ==========================================================================
    Optional CRT Scanlines (F8)
    ========================================================================== */
@@ -359,10 +228,8 @@ body {
   inset: 0;
   z-index: 9999;
   pointer-events: none;
-  background:
-    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%),
-    radial-gradient(circle at center, transparent 64%, rgba(0, 0, 0, 0.32) 100%);
-  background-size: 100% 3px, 100% 100%;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+  background-size: 100% 4px;
 }
 
 html[data-crt="on"] .crt-overlay {
@@ -370,13 +237,13 @@ html[data-crt="on"] .crt-overlay {
 }
 
 /* ==========================================================================
-   Minimal Apple-Style Boot Splash
+   Minimal Startup Splash
    ========================================================================== */
 .post-screen {
   position: fixed;
   inset: 0;
-  background: #000000;
-  color: #f5f5f7;
+  background: #0f0f10;
+  color: #ededed;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -395,60 +262,59 @@ html[data-crt="on"] .crt-overlay {
 }
 
 .post-glyph {
-  color: #f5f5f7;
-  margin-bottom: 14px;
-  opacity: 0.92;
+  color: #ededed;
+  margin-bottom: 12px;
 }
 
 .post-title {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: 20px;
+  font-weight: 500;
   margin-bottom: 20px;
 }
 
 .post-progress-track {
-  width: 220px;
+  width: 200px;
   height: 4px;
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
+  background: rgba(237, 237, 237, 0.12);
+  border-radius: 4px;
   overflow: hidden;
   margin-bottom: 20px;
 }
 
 .post-progress-fill {
   height: 100%;
-  width: 0%;
-  background: #f5f5f7;
-  border-radius: 999px;
-  transition: width 160ms ease;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: #ededed;
+  transition: transform var(--dur-med) var(--ease);
 }
 
 .post-log {
   width: 100%;
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.7;
-  color: #a1a1aa;
-  min-height: 120px;
+  font-size: 12px;
+  line-height: 20px;
+  color: #a1a1a6;
+  min-height: 100px;
 }
 
 .post-line-ok {
-  color: #30d158;
+  color: #4cc38a;
 }
 
 .post-footer {
-  margin-top: 18px;
+  margin-top: 16px;
   font-size: 12px;
-  color: #71717a;
+  color: #85858b;
 }
 
 /* ==========================================================================
-   Main Split-View Shell (macOS System Settings)
+   Main Split-View App Shell (Strict 4px Grid)
    ========================================================================== */
 .app-shell {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 256px minmax(0, 1fr);
   height: 100vh;
   max-height: 100vh;
   overflow: hidden;
@@ -458,36 +324,31 @@ html[data-crt="on"] .crt-overlay {
 /* Sidebar */
 .app-sidebar {
   background: var(--bg-sidebar);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border-right: 1px solid var(--border-hairline);
+  border-right: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
-  padding: 16px 12px 12px;
+  padding: 16px 12px;
   overflow-y: auto;
-}
-
-html[data-theme="classic"] .app-sidebar {
-  color: #ffffff;
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 8px 14px;
+  gap: 12px;
+  padding: 4px 8px 16px;
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--bg-pill);
-  border: 1px solid var(--border-hairline);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: var(--text-primary);
+  flex-shrink: 0;
 }
 
 .brand-text {
@@ -497,107 +358,115 @@ html[data-theme="classic"] .app-sidebar {
 }
 
 .brand-name {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text-primary);
 }
 
 .brand-sub {
-  font-size: 11px;
-  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-html[data-theme="classic"] .brand-sub,
-html[data-theme="classic"] .nav-group-label,
-html[data-theme="classic"] .bios-tab {
-  color: #e2e8f0;
 }
 
 .sidebar-nav {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .nav-group-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  padding: 12px 10px 4px;
-  letter-spacing: 0.02em;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-muted);
+  padding: 24px 8px 4px;
 }
 
 .nav-group-label:first-child {
-  padding-top: 4px;
+  padding-top: 8px;
 }
 
 .bios-tab {
   appearance: none;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
-  padding: 7px 10px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  height: 36px;
+  padding: 0 8px;
   border-radius: var(--radius-sm);
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 9px;
-  transition: background var(--transition), color var(--transition);
+  gap: 10px;
+  text-align: left;
+  position: relative;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 
 .bios-tab:hover {
-  background: var(--bg-pill);
+  background: var(--bg-raised);
+  color: var(--text-primary);
 }
 
 .bios-tab.active {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-weight: 500;
+  border-color: var(--hairline);
+  box-shadow: var(--surface-highlight);
+}
+
+.bios-tab.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
   background: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: 600;
+  border-radius: 2px;
 }
 
-.nav-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.4;
+.nav-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-muted);
 }
 
-.bios-tab.active .nav-dot {
-  opacity: 1;
+.bios-tab.active .nav-icon {
+  color: var(--text-primary);
 }
 
-.nav-pill {
+.nav-meta {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--bg-pill);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.bios-tab.active .nav-pill {
-  background: rgba(255, 255, 255, 0.22);
+.bios-tab.active .nav-meta {
+  color: var(--accent);
 }
 
 /* Sidebar Telemetry Block */
 .sidebar-telemetry {
-  margin-top: 12px;
-  padding: 11px;
+  margin-top: 16px;
+  padding: 12px;
   border-radius: var(--radius-md);
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
   color: var(--text-primary);
 }
 
@@ -605,63 +474,83 @@ html[data-theme="classic"] .bios-tab {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--text-secondary);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.tele-live-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  flex-shrink: 0;
 }
 
 .tele-metrics {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 9px;
+  gap: 8px 12px;
+  margin-bottom: 12px;
 }
 
 .tele-lbl {
   display: block;
-  font-size: 10.5px;
-  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
 }
 
 .tele-metrics strong {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .tele-mem-row {
   display: flex;
   justify-content: space-between;
-  font-size: 10.5px;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--text-secondary);
   margin-bottom: 4px;
 }
 
 .tele-bar-track {
-  height: 5px;
-  border-radius: 999px;
-  background: var(--bg-pill);
+  height: 4px;
+  border-radius: 4px;
+  background: var(--bg-raised);
   overflow: hidden;
 }
 
 .tele-bar-fill {
   height: 100%;
+  width: 100%;
   background: var(--accent);
-  border-radius: 999px;
-  transition: width 350ms ease;
+  transform-origin: left center;
+  transition: transform var(--dur-med) var(--ease);
 }
 
 .tele-source {
   margin-top: 8px;
-  font-size: 10px;
-  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 /* ==========================================================================
-   Right Content Column (Header + Main Canvas + Footer)
+   Right Content Column (Header + Canvas + Footer)
    ========================================================================== */
 .app-content-column {
   display: flex;
@@ -672,21 +561,15 @@ html[data-theme="classic"] .bios-tab {
 }
 
 .app-header {
+  min-height: 64px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 14px 28px;
+  padding: 12px 32px;
   background: var(--bg-header);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--hairline);
   flex-wrap: wrap;
-}
-
-html[data-theme="classic"] .app-header,
-html[data-theme="classic"] .app-footer {
-  color: #ffffff;
 }
 
 .header-left {
@@ -698,19 +581,16 @@ html[data-theme="classic"] .app-footer {
 
 .page-title {
   margin: 0;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--text-primary);
 }
 
 .header-subtitle {
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--text-secondary);
-}
-
-html[data-theme="classic"] .header-subtitle {
-  color: #cbd5e1;
 }
 
 .header-controls {
@@ -720,31 +600,33 @@ html[data-theme="classic"] .header-subtitle {
   flex-wrap: wrap;
 }
 
-.meta-chip {
-  font-size: 11.5px;
-  color: var(--text-secondary);
-  background: var(--bg-pill);
-  padding: 5px 9px;
-  border-radius: var(--radius-sm);
+.meta-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding-right: 4px;
 }
 
 .control-btn {
   appearance: none;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-raised);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  padding: 5px 11px;
   border-radius: var(--radius-sm);
+  box-shadow: var(--surface-highlight);
   cursor: pointer;
-  transition: background var(--transition), border-color var(--transition), transform 90ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
 .control-btn:hover {
-  background: var(--bg-surface-hover);
-  border-color: var(--border-strong);
+  border-color: var(--hairline-strong);
 }
 
 .control-btn:active {
@@ -752,42 +634,57 @@ html[data-theme="classic"] .header-subtitle {
 }
 
 .control-btn.primary {
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
   border-color: transparent;
-  font-weight: 600;
+  box-shadow: none;
 }
 
 .control-btn.primary:hover {
-  background: var(--accent-hover);
+  opacity: 0.92;
+}
+
+.control-ghost {
+  appearance: none;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.control-ghost:hover {
+  color: var(--text-primary);
+  background: var(--bg-raised);
 }
 
 /* Main Scrollable Canvas */
 .app-main {
   flex: 1;
   overflow-y: auto;
-  padding: 24px 28px 32px;
+  padding: 24px 32px 40px;
 }
 
 .panel-container {
-  max-width: 920px;
+  max-width: 1280px;
   margin: 0 auto;
 }
 
 /* ==========================================================================
-   Apple Grouped Inset Lists & Sections
+   Grouped Lists & Sections
    ========================================================================== */
 .section-heading {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
   color: var(--text-secondary);
-  margin: 22px 0 8px 4px;
-  letter-spacing: 0.01em;
-}
-
-html[data-theme="classic"] .section-heading {
-  color: #ffff55;
-  text-transform: uppercase;
+  margin: 24px 0 8px 0;
 }
 
 .section-heading:first-child {
@@ -796,22 +693,22 @@ html[data-theme="classic"] .section-heading {
 
 .bios-list {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .bios-row {
   display: grid;
-  grid-template-columns: minmax(190px, 1.15fr) minmax(150px, 1fr);
+  grid-template-columns: minmax(200px, 1.15fr) minmax(160px, 1fr);
   align-items: center;
   gap: 16px;
-  padding: 11px 16px;
+  min-height: 44px;
+  padding: 12px 16px;
   cursor: pointer;
   user-select: none;
-  border-bottom: 1px solid var(--border-hairline);
-  transition: background var(--transition);
+  border-bottom: 1px solid var(--hairline);
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 .bios-row:last-child {
@@ -819,36 +716,31 @@ html[data-theme="classic"] .section-heading {
 }
 
 .bios-row:hover {
-  background: var(--bg-surface-hover);
+  background: var(--bg-raised);
 }
 
 .bios-row.selected {
-  background: var(--bg-selected);
-}
-
-html[data-theme="classic"] .bios-row.selected,
-html[data-theme="classic"] .bios-row.selected .row-label,
-html[data-theme="classic"] .bios-row.selected .row-value,
-html[data-theme="classic"] .bios-row.selected .row-sub {
-  color: #ffff55;
+  background: var(--bg-raised);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .row-label {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-primary);
 }
 
 .row-sub {
   display: block;
-  font-size: 11.5px;
-  color: var(--text-secondary);
-  margin-top: 1px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .row-value {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   text-align: right;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -856,33 +748,33 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 
 .row-value.editable {
   color: var(--text-primary);
+  font-weight: 500;
 }
 
 .row-value.editable::after {
   content: " ›";
-  color: var(--text-tertiary);
-  font-weight: 400;
+  color: var(--text-muted);
   margin-left: 4px;
 }
 
 .row-value.modified {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .row-value.ok {
   color: var(--status-ok);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .row-value.warn {
   color: var(--status-warn);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .row-value.fail {
   color: var(--status-fail);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ==========================================================================
@@ -893,20 +785,19 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
   align-items: center;
   gap: 20px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 20px 22px;
-  box-shadow: var(--shadow-card);
-  margin-bottom: 18px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
 }
 
 .audit-grade-box {
-  width: 78px;
-  height: 78px;
-  border-radius: 18px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-hairline);
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -914,35 +805,34 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 }
 
 .audit-grade-letter {
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 28px;
+  font-weight: 500;
   line-height: 1;
   color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .audit-grade-score {
-  font-size: 11px;
-  color: var(--text-secondary);
+  font-size: 12px;
+  color: var(--text-muted);
   font-family: var(--font-mono);
   margin-top: 4px;
 }
 
 .audit-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px;
 }
 
 .audit-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 15px 16px;
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .audit-card-head {
@@ -953,40 +843,39 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 }
 
 .audit-badge {
-  font-size: 11px;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
   padding: 2px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  border-radius: var(--radius-xs);
 }
 
 .audit-badge.pass {
-  background: rgba(48, 209, 88, 0.14);
+  background: rgba(76, 195, 138, 0.12);
   color: var(--status-ok);
 }
 
 .audit-badge.warn {
-  background: rgba(255, 159, 10, 0.16);
+  background: rgba(229, 160, 52, 0.14);
   color: var(--status-warn);
 }
 
 .audit-badge.fail {
-  background: rgba(255, 69, 58, 0.16);
+  background: rgba(229, 72, 77, 0.14);
   color: var(--status-fail);
 }
 
 .audit-badge.info {
-  background: rgba(10, 132, 255, 0.14);
-  color: var(--accent);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
 }
 
 /* ==========================================================================
-   Board Explorer (Apple Space-Black Schematic)
+   Board Explorer (Workbench Logic Board Schematic)
    ========================================================================== */
 .board-layout {
   display: grid;
-  grid-template-columns: minmax(290px, 1.25fr) minmax(240px, 1fr);
+  grid-template-columns: minmax(320px, 1.35fr) minmax(260px, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -994,17 +883,15 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 .board-svg-wrap,
 .board-detail-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 20px;
 }
 
 .board-detail-card h3 {
   margin: 0 0 12px;
   font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-weight: 500;
 }
 
 .mobo-svg {
@@ -1015,7 +902,7 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 
 .mobo-zone {
   cursor: pointer;
-  transition: opacity var(--transition);
+  transition: opacity var(--dur-fast) var(--ease);
 }
 
 .mobo-zone:hover {
@@ -1024,101 +911,108 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 
 .mobo-zone.active-zone rect.zone-frame {
   stroke: var(--accent) !important;
-  stroke-width: 2.5 !important;
+  stroke-width: 2 !important;
 }
 
 /* ==========================================================================
-   Monitor & Q-Fan Curve
+   Monitor: 4 Stat Numbers Above Asymmetric Chart (2/3) + Voltage Table (1/3)
    ========================================================================== */
 .sensor-banner {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
   padding: 12px 16px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .sensor-pill {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
 }
 
 .sensor-pill.real {
-  background: rgba(48, 209, 88, 0.16);
+  background: rgba(76, 195, 138, 0.14);
   color: var(--status-ok);
 }
 
 .sensor-pill.sim {
-  background: rgba(255, 159, 10, 0.16);
+  background: rgba(229, 160, 52, 0.14);
   color: var(--status-warn);
 }
 
 .monitor-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
 
 .monitor-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
 }
 
 .monitor-card-label {
-  font-size: 11.5px;
-  color: var(--text-secondary);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .monitor-card-val {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  margin-top: 4px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 32px;
+  margin-top: 8px;
+  color: var(--text-primary);
+}
+
+.monitor-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
 }
 
 .chart-box {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  box-shadow: var(--shadow-card);
-  margin-bottom: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 20px;
 }
 
 .chart-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 10px;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
 .sparkline-svg {
   width: 100%;
-  height: 108px;
+  height: 112px;
   display: block;
 }
 
 .fancurve-svg {
   width: 100%;
-  height: 210px;
+  height: 260px;
   display: block;
   touch-action: none;
   user-select: none;
@@ -1135,9 +1029,11 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 .preset-row {
   display: inline-flex;
   gap: 4px;
-  background: var(--bg-pill);
-  padding: 3px;
+  background: var(--bg-canvas);
+  padding: 4px;
   border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  flex-wrap: wrap;
 }
 
 /* ==========================================================================
@@ -1154,64 +1050,60 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 .bios-input {
   flex: 1;
   min-width: 200px;
-  padding: 8px 12px;
+  height: 36px;
+  padding: 0 12px;
   font-family: inherit;
   font-size: 13px;
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--hairline);
   background: var(--bg-input);
   color: var(--text-primary);
   border-radius: var(--radius-sm);
-  outline: none;
-}
-
-.bios-input:focus {
-  border-color: var(--accent);
 }
 
 .bios-btn {
   appearance: none;
-  padding: 6px 12px;
+  height: 28px;
+  padding: 0 10px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
-  color: var(--text-primary);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
   cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: background var(--transition), color var(--transition);
+  border-radius: var(--radius-xs);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
 .bios-btn:hover {
-  background: var(--bg-surface-hover);
+  background: var(--bg-raised);
+  color: var(--text-primary);
 }
 
 .bios-btn.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-color: transparent;
-  font-weight: 600;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  border-color: var(--hairline);
 }
 
 .table-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .bios-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .bios-table th,
 .bios-table td {
-  padding: 9px 12px;
+  padding: 10px 12px;
   text-align: left;
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .bios-table tbody tr:last-child td {
@@ -1219,35 +1111,35 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 }
 
 .bios-table th {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--bg-surface-elevated);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-raised);
 }
 
 .bios-table tbody tr.smbios-row {
   cursor: pointer;
-  transition: background var(--transition);
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 .bios-table tbody tr.smbios-row:hover {
-  background: var(--bg-surface-hover);
+  background: var(--bg-raised);
 }
 
 .bios-table tbody tr.smbios-row.active-hex {
-  background: var(--bg-selected);
+  background: var(--bg-raised);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .diff-changed {
-  background: rgba(255, 159, 10, 0.1);
+  background: rgba(229, 160, 52, 0.08);
 }
 
 .hex-inspector {
   margin-top: 16px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -1256,19 +1148,19 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--border-hairline);
-  background: var(--bg-surface-elevated);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--bg-raised);
   font-size: 12px;
   flex-wrap: wrap;
 }
 
 .hex-dump {
   margin: 0;
-  padding: 12px 14px;
+  padding: 16px;
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 20px;
   overflow-x: auto;
   white-space: pre;
   color: var(--text-primary);
@@ -1276,7 +1168,7 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 
 .hex-offset {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .hex-ascii {
@@ -1286,36 +1178,53 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 .boot-controls {
   display: inline-flex;
   gap: 4px;
-  margin-left: 10px;
+  margin-left: 12px;
 }
 
 .boot-mini-btn {
-  padding: 2px 7px;
-  font-size: 11px;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface-elevated);
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-raised);
   color: var(--text-primary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   cursor: pointer;
 }
 
-.boot-mini-btn:hover {
+.boot-next-btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  margin-left: 4px;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.boot-next-btn:hover {
+  background: var(--accent);
   border-color: var(--accent);
+  color: var(--accent-fg);
 }
 
 /* ==========================================================================
-   Bottom Contextual Bar
+   Bottom Contextual Bar + Keycap Signature
    ========================================================================== */
 .app-footer {
+  height: 44px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
-  padding: 10px 28px;
+  gap: 16px;
+  padding: 0 32px;
   background: var(--bg-header);
-  border-top: 1px solid var(--border-hairline);
+  border-top: 1px solid var(--hairline);
   font-size: 12px;
-  flex-wrap: wrap;
 }
 
 .footer-help {
@@ -1327,12 +1236,13 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
 }
 
 .footer-help strong {
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
 .footer-help span {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1352,122 +1262,25 @@ html[data-theme="classic"] .bios-row.selected .row-sub {
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
-  padding: 2px 4px;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .footer-link:hover {
   color: var(--text-primary);
 }
 
-.app-footer kbd {
+kbd {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--bg-pill);
-  border: 1px solid var(--border-hairline);
-  margin-right: 3px;
-}
-
-/* ==========================================================================
-   Native Modal Dialog (Modern Web Guidance compliant)
-   ========================================================================== */
-dialog:modal {
-  overscroll-behavior: contain;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  font-size: 11px;
+  line-height: 16px;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline-strong);
   color: var(--text-primary);
-  padding: 0;
-  max-width: 500px;
-  width: calc(100% - 32px);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-modal);
-}
-
-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-
-.modal-frame {
-  padding: 20px 22px;
-}
-
-.modal-title {
-  margin: 0 0 10px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.modal-body {
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-bottom: 18px;
-  max-height: 55vh;
-  overflow-y: auto;
-}
-
-.modal-option-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.modal-option-btn {
-  text-align: left;
-  padding: 9px 12px;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: background var(--transition);
-}
-
-.modal-option-btn.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-color: transparent;
-  font-weight: 600;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.modal-btn {
-  padding: 7px 14px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-}
-
-.modal-btn.primary {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-color: transparent;
-  font-weight: 600;
-}
-
-.modal-btn.danger {
-  background: var(--status-fail);
-  color: #ffffff;
-  border-color: transparent;
-  font-weight: 600;
 }
 
 /* ==========================================================================
@@ -1479,7 +1292,7 @@ dialog::backdrop {
   z-index: 40;
   background: var(--bg-canvas);
   color: var(--text-primary);
-  padding: 20px 24px;
+  padding: 24px 32px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1496,19 +1309,18 @@ dialog::backdrop {
 
 .hud-title {
   font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-weight: 500;
 }
 
 .hud-sub {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
 .hud-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .hud-clock {
@@ -1518,31 +1330,29 @@ dialog::backdrop {
 
 .hud-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
 }
 
 .hud-card,
 .hud-wide-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 18px 20px;
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 20px;
 }
 
 .hud-label {
   display: block;
   font-size: 12px;
-  color: var(--text-secondary);
-  margin-bottom: 6px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
 }
 
 .hud-big {
-  font-size: clamp(26px, 4.5vw, 40px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 500;
+  line-height: 1;
 }
 
 .hud-wide-head {
@@ -1550,42 +1360,42 @@ dialog::backdrop {
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 10px;
+  font-weight: 500;
+  margin-bottom: 12px;
 }
 
 .hud-source {
   margin-top: 8px;
-  font-size: 11.5px;
-  color: var(--text-tertiary);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .qr-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 14px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
   margin-bottom: 12px;
 }
 
 .qr-box img {
   width: 200px;
   height: 200px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: #ffffff;
   padding: 8px;
 }
 
 .spec-preview-wrap {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--hairline);
   margin-bottom: 12px;
-  background: #09090b;
+  background: #0f0f10;
 }
 
 .spec-preview-wrap svg {
@@ -1594,32 +1404,113 @@ dialog::backdrop {
   display: block;
 }
 
-.boot-next-btn {
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  border: 1px solid var(--accent);
-  background: transparent;
-  color: var(--accent);
-  border-radius: var(--radius-sm);
+/* ==========================================================================
+   Native Modal Dialog (Modern Web Guidance compliant)
+   ========================================================================== */
+dialog:modal {
+  overscroll-behavior: contain;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 0;
+  max-width: 520px;
+  width: calc(100% - 32px);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.modal-frame {
+  padding: 20px 24px;
+}
+
+.modal-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.modal-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.modal-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-option-btn {
+  text-align: left;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
   cursor: pointer;
-  margin-left: 4px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 
-.boot-next-btn:hover {
-  background: var(--accent);
-  color: var(--accent-contrast);
+.modal-option-btn.active {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
-@media (max-width: 900px) {
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-btn {
+  height: 36px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--hairline);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.modal-btn.primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: transparent;
+}
+
+.modal-btn.danger {
+  background: var(--status-fail);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+@media (max-width: 960px) {
   .app-shell {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }
   .app-sidebar {
     border-right: none;
-    border-bottom: 1px solid var(--border-hairline);
-    padding: 10px 14px;
+    border-bottom: 1px solid var(--hairline);
+    padding: 12px 16px;
   }
   .sidebar-nav {
     flex-direction: row;
@@ -1634,7 +1525,11 @@ dialog::backdrop {
     height: auto;
     min-height: 0;
   }
-  .board-layout {
+  .monitor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .board-layout,
+  .monitor-split {
     grid-template-columns: 1fr;
   }
 }

@@ -809,7 +809,7 @@ function ingestTelemetry(frame) {
   document.getElementById("side-cpu-fan").textContent = `${frame.cpu_fan_rpm} RPM`;
   document.getElementById("side-vcore").textContent = `${frame.vcore_v.toFixed(2)}V`;
   document.getElementById("side-mem-text").textContent = `${usedGb} / ${totalGb} GB`;
-  document.getElementById("side-mem-fill").style.width = `${pct.toFixed(1)}%`;
+  document.getElementById("side-mem-fill").style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
 
   // Update Full-Screen HUD if visible
   if (state.hudMode) {
@@ -819,7 +819,7 @@ function ingestTelemetry(frame) {
     document.getElementById("hud-cpu-fan").textContent = `${frame.cpu_fan_rpm} RPM`;
     document.getElementById("hud-vcore").textContent = `${frame.vcore_v.toFixed(3)} V`;
     document.getElementById("hud-mem-text").textContent = `${usedGb} / ${totalGb} GB`;
-    document.getElementById("hud-mem-fill").style.width = `${pct.toFixed(1)}%`;
+    document.getElementById("hud-mem-fill").style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
     document.getElementById("hud-sensor-source").textContent = `Sensors: ${sensorLabel}`;
     document.getElementById("hud-mb-temp").textContent = `Board: ${frame.motherboard_temp_c.toFixed(1)}°C`;
     drawSparklineInto(document.getElementById("hud-sparkline"));
@@ -1410,7 +1410,7 @@ function renderMonitorTab() {
 
     <div class="monitor-grid">
       <div class="monitor-card">
-        <div class="monitor-card-label">CPU Temperature</div>
+        <div class="monitor-card-label">CPU temperature</div>
         <div class="monitor-card-val" id="mon-cpu-temp">${tele.cpu_temp_c.toFixed(1)} °C</div>
       </div>
       <div class="monitor-card">
@@ -1418,46 +1418,47 @@ function renderMonitorTab() {
         <div class="monitor-card-val" id="mon-mb-temp">${tele.motherboard_temp_c.toFixed(1)} °C</div>
       </div>
       <div class="monitor-card">
-        <div class="monitor-card-label">CPU Fan</div>
+        <div class="monitor-card-label">CPU fan</div>
         <div class="monitor-card-val" id="mon-cpu-fan">${tele.cpu_fan_rpm} RPM</div>
       </div>
       <div class="monitor-card">
-        <div class="monitor-card-label">Chassis Fan</div>
+        <div class="monitor-card-label">Chassis fan</div>
         <div class="monitor-card-val" id="mon-cha-fan">${tele.chassis_fan_rpm} RPM</div>
       </div>
     </div>
 
-    <div class="chart-box">
-      <div class="chart-header">
-        <span>Q-Fan PWM Curve</span>
-        <div class="preset-row">
-          ${Object.keys(FAN_PRESETS)
-            .map(
-              (p) =>
-                `<button type="button" class="bios-btn ${state.settings.fan_profile === p ? "active" : ""}" data-fan-preset="${escapeHtml(p)}">${escapeHtml(p)}</button>`
-            )
-            .join("")}
+    <div class="monitor-split">
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>Q-Fan PWM curve</span>
+          <div class="preset-row">
+            ${Object.keys(FAN_PRESETS)
+              .map(
+                (p) =>
+                  `<button type="button" class="bios-btn ${state.settings.fan_profile === p ? "active" : ""}" data-fan-preset="${escapeHtml(p)}">${escapeHtml(p)}</button>`
+              )
+              .join("")}
+          </div>
         </div>
+        <svg id="fancurve-svg" class="fancurve-svg" viewBox="0 0 460 200"></svg>
+        <div id="fancurve-readout" class="mono" style="font-size:12px;color:var(--text-muted);margin-top:8px;"></div>
       </div>
-      <svg id="fancurve-svg" class="fancurve-svg" viewBox="0 0 460 200"></svg>
-      <div id="fancurve-readout" class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:6px;"></div>
+
+      <div class="bios-list">
+        <div class="bios-row"><span class="row-label">VCore</span><span class="row-value mono" id="mon-vcore">${tele.vcore_v.toFixed(3)} V</span></div>
+        <div class="bios-row"><span class="row-label">DRAM</span><span class="row-value mono" id="mon-dram">${tele.dram_v.toFixed(3)} V</span></div>
+        <div class="bios-row"><span class="row-label">+3.3V rail</span><span class="row-value mono" id="mon-v33">${tele.v3_3.toFixed(3)} V</span></div>
+        <div class="bios-row"><span class="row-label">+5.0V rail</span><span class="row-value mono" id="mon-v50">${tele.v5_0.toFixed(3)} V</span></div>
+        <div class="bios-row"><span class="row-label">+12.0V rail</span><span class="row-value mono" id="mon-v12">${tele.v12_0.toFixed(3)} V</span></div>
+      </div>
     </div>
 
     <div class="chart-box">
       <div class="chart-header">
-        <span>CPU Temperature History (40s)</span>
-        <span id="mon-sensor-note" style="font-weight:400;font-size:12px;color:var(--text-secondary);">${escapeHtml(tele.sensor_source || "")}</span>
+        <span>CPU thermal trend (40s)</span>
+        <span id="mon-sensor-note" style="font-weight:400;font-size:12px;color:var(--text-muted);">${escapeHtml(tele.sensor_source || "")}</span>
       </div>
       <svg id="temp-sparkline" class="sparkline-svg" viewBox="0 0 400 100" preserveAspectRatio="none"></svg>
-    </div>
-
-    <div class="section-heading">Voltage Rails</div>
-    <div class="bios-list">
-      <div class="bios-row"><span class="row-label">CPU Core (VCore)</span><span class="row-value mono" id="mon-vcore">${tele.vcore_v.toFixed(3)} V</span></div>
-      <div class="bios-row"><span class="row-label">DRAM Voltage</span><span class="row-value mono" id="mon-dram">${tele.dram_v.toFixed(3)} V</span></div>
-      <div class="bios-row"><span class="row-label">+3.3V Rail</span><span class="row-value mono" id="mon-v33">${tele.v3_3.toFixed(3)} V</span></div>
-      <div class="bios-row"><span class="row-label">+5.0V Rail</span><span class="row-value mono" id="mon-v50">${tele.v5_0.toFixed(3)} V</span></div>
-      <div class="bios-row"><span class="row-label">+12.0V Rail</span><span class="row-value mono" id="mon-v12">${tele.v12_0.toFixed(3)} V</span></div>
     </div>
   `;
 
@@ -2115,7 +2116,7 @@ function runPostSequence() {
   biosShell.classList.add("hidden");
   postScreen.classList.remove("hidden");
   postLog.innerHTML = "";
-  postProgressFill.style.width = "0%";
+  postProgressFill.style.transform = "scaleX(0)";
 
   const snap = state.snapshot || DEMO_SNAPSHOT;
   const lines = [
@@ -2137,7 +2138,7 @@ function runPostSequence() {
       if (lines[i].includes("OK")) div.className = "post-line-ok";
       div.textContent = lines[i];
       postLog.appendChild(div);
-      postProgressFill.style.width = `${Math.round(((i + 1) / lines.length) * 100)}%`;
+      postProgressFill.style.transform = `scaleX(${((i + 1) / lines.length).toFixed(3)})`;
       if (i === 2) speaker.postBeep();
       i += 1;
     } else {
