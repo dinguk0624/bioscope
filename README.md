@@ -4,8 +4,8 @@
 
 <br><br>
 
-**A single-binary Rust hardware scanner and browser-based BIOS / UEFI inspector for Windows 10 & 11.**  
-Inspect real SMBIOS tables, UEFI boot order, firmware security, motherboard topology, and live thermal telemetry—without rebooting into BIOS.
+**A single-binary Rust hardware scanner and browser-based BIOS/UEFI inspector for Windows 10 and 11.**  
+Read real SMBIOS tables, UEFI boot order, firmware security status, motherboard topology, and live thermal telemetry without rebooting into BIOS.
 
 <br>
 
@@ -26,42 +26,42 @@ Inspect real SMBIOS tables, UEFI boot order, firmware security, motherboard topo
 ## Demo
 
 <div align="center">
-  <img src="assets/demo.gif" alt="BIOScope Interactive Walkthrough — Auto-Match MSI/ASUS OEM BIOS, Health Audit, Board Explorer, Q-Fan Curve, SMBIOS Hex Dump, and Spec Card" width="100%">
+  <img src="assets/demo.gif" alt="BIOScope walkthrough: Auto-Match MSI/ASUS OEM BIOS, Health Audit, Board Explorer, Q-Fan Curve, SMBIOS Hex Dump, and Spec Card" width="100%">
 </div>
 
-*Walkthrough recorded directly from BIOScope: Startup splash → System & BIOS → Auto-Match **MSI PRO H610M-E DDR4 (MSI Click BIOS 5)** → Health Audit (`A+`) → Board Explorer → Q-Fan PWM Curve → SMBIOS Raw Hex → Apple Dark Spec Card.*
+*Recorded from BIOScope: startup splash, System & BIOS, auto-matched **MSI PRO H610M-E DDR4 (MSI Click BIOS 5)**, Health Audit (`A+`), Board Explorer, Q-Fan PWM curve, SMBIOS raw hex, and Spec Card export.*
 
 ---
 
 ## Why BIOScope?
 
-Checking your BIOS version, verifying Secure Boot or TPM 2.0 for Windows 11 & anti-cheat, inspecting populated RAM DIMM slots, or comparing firmware changes before and after a BIOS update normally requires rebooting into cryptic menus.
+Checking your BIOS version, confirming Secure Boot or TPM 2.0 for Windows 11 and anti-cheat, seeing which RAM DIMM slots are populated, or comparing firmware settings before and after an update usually means rebooting into BIOS menus.
 
-**BIOScope** scans your live **Windows 10 / 11** PC from a single standalone Rust executable (`bioscope.exe`) and presents your firmware in a calm, precision-crafted browser interface inspired by macOS System Settings—with an optional **Classic 1998 BIOS** skin when you want pure nostalgia.
+**BIOScope** scans a running **Windows 10/11** PC from a single Rust executable (`bioscope.exe`) and opens the results in your browser. It matches the interface to your motherboard vendor automatically, with an optional **Classic 1998 BIOS** skin if you prefer the old blue screen.
 
 ---
 
 ## Capabilities
 
-| Module | What It Scans & Does on Windows |
+| Module | What it scans and does on Windows |
 | :--- | :--- |
-| **Auto-Match OEM BIOS** | Automatically scans your motherboard manufacturer & model (e.g. **MSI PRO H610M-E DDR4** → **MSI Click BIOS 5**, **ASUS** → **ASUS UEFI**, **Gigabyte/AORUS**, **ASRock**, **ThinkPad**, **Dell**, **HP**) and adapts the interface automatically—plus manual `F7` picker. |
+| **Auto-Match OEM BIOS** | Reads your motherboard vendor and model (for example, **MSI PRO H610M-E DDR4** → **MSI Click BIOS 5**, **ASUS** → **ASUS UEFI**, **Gigabyte/AORUS**, **ASRock**, **ThinkPad**, **Dell**, **HP**) and switches the interface to match. Press `F7` to pick any skin manually. |
 | **System & BIOS** | Reads live SMBIOS Type 0–17 tables via Windows `GetSystemFirmwareTable`: BIOS vendor, version, release date, UEFI/Legacy mode, motherboard model, CPU socket, and every populated or empty RAM DIMM slot. |
-| **Health Audit** | Computes an automated **A+ to D** firmware readiness score across UEFI architecture, Windows 11 & Anti-Cheat readiness (Secure Boot + TPM 2.0), CPU virtualization (`SVM`/`VT-x`), RAM dual-channel/XMP speed, and BIOS age. |
-| **Board Explorer** | Interactive hardware schematic highlighting your CPU socket, DIMM banks, M.2 NVMe drives, PCIe x16 GPU (`Win32_VideoController`), Rear I/O network/audio adapters, and SPI BIOS chip. |
-| **Thermal & Fans** | Streams 1 Hz telemetry over WebSocket (`sysinfo` + automatic Windows **LibreHardwareMonitor / OpenHardwareMonitor** WMI sensor detection) with a draggable 4-node **Q-Fan PWM curve** editor. |
-| **SMBIOS & Raw Hex** | Filterable SMBIOS table browser with an interactive **Offset \| Hex \| ASCII** binary structure viewer and one-click Hex copy. |
-| **Snapshot Diff** | Export a `.json` snapshot before a BIOS update, then compare Before vs. After side-by-side to verify every firmware, RAM, and security change. |
-| **Dual-Boot "Boot Next"** | Set a one-time UEFI next boot target (`bcdedit /set {fwbootmgr} bootsequence`) straight from Windows to jump into Linux/USB on your next restart without touching default boot order. |
-| **Second Screen LAN HUD** | Start with `bioscope.exe --lan` (and optional `--pin 1234`), scan the generated QR code from your phone or tablet, and use it as a full-screen 1 Hz hardware telemetry HUD while gaming. |
-| **CLI Scan & Spec Card** | Run `bioscope.exe scan --json` or `bioscope.exe scan --markdown` from PowerShell, or click **Spec Card** in the UI to export a 1200×630 Apple-style PNG/SVG hardware card. |
-| **Safe Sandbox + UEFI Reboot** | Experiment with BIOS toggles (XMP/EXPO, Resizable BAR, Boot Priority) with zero NVRAM risk—or trigger a double-confirmed Windows restart straight into physical UEFI (`shutdown /r /fw /t 5`). |
+| **Health Audit** | Scores your firmware from **A+ to D** across UEFI boot mode, Windows 11 and anti-cheat readiness (Secure Boot + TPM 2.0), CPU virtualization (`SVM`/`VT-x`), dual-channel/XMP RAM speed, and BIOS age. |
+| **Board Explorer** | Interactive motherboard schematic showing your CPU socket, DIMM banks, M.2 NVMe drives, PCIe x16 GPU (`Win32_VideoController`), Rear I/O network/audio adapters, and SPI BIOS chip. |
+| **Thermal & Fans** | Streams 1 Hz telemetry over WebSocket (`sysinfo` plus automatic Windows **LibreHardwareMonitor / OpenHardwareMonitor** WMI sensor detection) alongside a draggable 4-node **Q-Fan PWM curve** editor. |
+| **SMBIOS & Raw Hex** | Filterable SMBIOS table browser with an **Offset \| Hex \| ASCII** binary viewer and one-click hex copy. |
+| **Snapshot Diff** | Export a `.json` snapshot before a BIOS update, then diff Before vs. After side by side to see every firmware, RAM, and security change. |
+| **Dual-Boot "Boot Next"** | Sets a one-time UEFI next boot target (`bcdedit /set {fwbootmgr} bootsequence`) from Windows so you can boot into Linux or USB on the next restart without changing your default boot order. |
+| **Second Screen LAN HUD** | Start with `bioscope.exe --lan` (and optional `--pin 1234`), scan the QR code from a phone or tablet, and use it as a full-screen 1 Hz telemetry HUD while gaming. |
+| **CLI Scan & Spec Card** | Run `bioscope.exe scan --json` or `bioscope.exe scan --markdown` in PowerShell, or click **Spec Card** in the UI to export a 1200×630 PNG/SVG hardware card. |
+| **Safe Sandbox + UEFI Reboot** | Test BIOS toggles (XMP/EXPO, Resizable BAR, Boot Priority) without touching NVRAM, or run a double-confirmed Windows restart directly into physical UEFI (`shutdown /r /fw /t 5`). |
 
 ---
 
 ## Auto-Matched OEM BIOS Skins
 
-When `bioscope.exe` scans your Windows PC, it reads your real SMBIOS motherboard vendor & model and automatically switches to the matching BIOS interface (press **`F7`** anytime to override or try other boards in Demo Mode):
+When `bioscope.exe` scans your Windows PC, it reads the SMBIOS motherboard vendor and model and switches to the matching BIOS skin. Press **`F7`** at any time to override it or preview other boards in Demo Mode:
 
 | Detected Motherboard / Vendor | Automatic BIOS Skin |
 | :--- | :--- |
@@ -140,7 +140,7 @@ Options:
 | `Enter` / `+` `-` | Open option picker, cycle value, or reorder UEFI boot entries |
 | `F1` | Keyboard shortcuts |
 | `F6` | Toggle startup chime & subtle click audio |
-| `F7` | Switch appearance (`Apple Dark` → `Apple Light` → `Classic BIOS`) |
+| `F7` | Open Motherboard BIOS Appearance picker (Auto-Match OEM, Apple Dark/Light, Classic) |
 | `F8` | Toggle retro CRT scanline overlay |
 | `F9` / `F10` | Load defaults / Save sandbox changes & replay startup |
 

@@ -93,7 +93,9 @@ struct AuthQuery {
 
 struct AppState {
     demo_mode: bool,
+    port: u16,
     lan_enabled: bool,
+    lan_ip: String,
     lan_url: String,
     pin: Option<String>,
     snapshot: Mutex<SystemSnapshot>,
@@ -132,7 +134,9 @@ async fn main() {
 
     let state = Arc::new(AppState {
         demo_mode: cli.demo,
+        port: cli.port,
         lan_enabled: cli.lan || bind_host == "0.0.0.0",
+        lan_ip,
         lan_url: lan_url.clone(),
         pin: cli.pin.clone(),
         snapshot: Mutex::new(snapshot),
@@ -221,19 +225,86 @@ fn detect_lan_ip() -> Option<String> {
     }
 }
 
+fn constant_time_eq(a: &str, b: &str) -> bool {
+    let a = a.as_bytes();
+    let b = b.as_bytes();
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+fn is_allowed_host(state: &AppState, host: &str) -> bool {
+    let h = host.trim().to_ascii_lowercase();
+    let p = state.port;
+    let mut allowed = vec![
+        format!("127.0.0.1:{p}"),
+        format!("localhost:{p}"),
+        format!("[::1]:{p}"),
+    ];
+    if p == 80 {
+        allowed.push("127.0.0.1".to_string());
+        allowed.push("localhost".to_string());
+        allowed.push("[::1]".to_string());
+    }
+    if state.lan_enabled {
+        let lan = state.lan_ip.to_ascii_lowercase();
+        allowed.push(format!("{lan}:{p}"));
+        if p == 80 {
+            allowed.push(lan);
+        }
+    }
+    allowed.iter().any(|a| a == &h)
+}
+
+fn verify_request_origin(state: &AppState, headers: &HeaderMap) -> bool {
+    if let Some(host) = headers.get(header::HOST).and_then(|v| v.to_str().ok())
+        && !is_allowed_host(state, host)
+    {
+        return false;
+    }
+
+    if let Some(origin) = headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
+        let trimmed = origin.trim();
+        let authority = trimmed
+            .strip_prefix("http://")
+            .or_else(|| trimmed.strip_prefix("https://"));
+        match authority {
+            Some(host) => return is_allowed_host(state, host),
+            None => return false,
+        }
+    }
+
+    true
+}
+
 fn verify_pin(state: &AppState, headers: &HeaderMap, query: &AuthQuery) -> bool {
     let Some(ref expected) = state.pin else {
         return true;
     };
     if let Some(hdr) = headers.get("x-bioscope-pin").and_then(|v| v.to_str().ok())
-        && hdr == expected {
-            return true;
-        }
+        && constant_time_eq(hdr, expected)
+    {
+        return true;
+    }
     if let Some(ref qpin) = query.pin
-        && qpin == expected {
-            return true;
-        }
+        && constant_time_eq(qpin, expected)
+    {
+        return true;
+    }
     false
+}
+
+fn forbidden_origin_response() -> Response {
+    (
+        StatusCode::FORBIDDEN,
+        Json(json!({ "ok": false, "error": "Cross-origin or untrusted Host request blocked" })),
+    )
+        .into_response()
 }
 
 fn unauthorized_response() -> Response {
@@ -324,6 +395,9 @@ async fn api_system(
     headers: HeaderMap,
     Query(query): Query<AuthQuery>,
 ) -> Response {
+    if !verify_request_origin(&state, &headers) {
+        return forbidden_origin_response();
+    }
     if !verify_pin(&state, &headers, &query) {
         return unauthorized_response();
     }
@@ -336,6 +410,9 @@ async fn api_refresh(
     headers: HeaderMap,
     Query(query): Query<AuthQuery>,
 ) -> Response {
+    if !verify_request_origin(&state, &headers) {
+        return forbidden_origin_response();
+    }
     if !verify_pin(&state, &headers, &query) {
         return unauthorized_response();
     }
@@ -354,6 +431,9 @@ async fn api_reboot_uefi(
     Query(query): Query<AuthQuery>,
     Json(payload): Json<RebootRequest>,
 ) -> Response {
+    if !verify_request_origin(&state, &headers) {
+        return forbidden_origin_response();
+    }
     if !verify_pin(&state, &headers, &query) {
         return unauthorized_response();
     }
@@ -375,6 +455,9 @@ async fn api_boot_next(
     Query(query): Query<AuthQuery>,
     Json(payload): Json<BootNextRequest>,
 ) -> Response {
+    if !verify_request_origin(&state, &headers) {
+        return forbidden_origin_response();
+    }
     if !verify_pin(&state, &headers, &query) {
         return unauthorized_response();
     }
@@ -396,6 +479,9 @@ async fn ws_telemetry(
     Query(query): Query<AuthQuery>,
     ws: WebSocketUpgrade,
 ) -> Response {
+    if !verify_request_origin(&state, &headers) {
+        return forbidden_origin_response();
+    }
     if !verify_pin(&state, &headers, &query) {
         return unauthorized_response();
     }
@@ -422,5 +508,67 @@ async fn handle_telemetry_socket(mut socket: WebSocket) {
         }
 
         tokio::time::sleep(Duration::from_secs(1)).await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::http::HeaderValue;
+
+    fn test_state(lan_enabled: bool, pin: Option<&str>) -> AppState {
+        AppState {
+            demo_mode: true,
+            port: 8080,
+            lan_enabled,
+            lan_ip: "192.168.1.42".to_string(),
+            lan_url: "http://192.168.1.42:8080".to_string(),
+            pin: pin.map(str::to_string),
+            snapshot: Mutex::new(crate::collector::build_demo_snapshot()),
+        }
+    }
+
+    #[test]
+    fn origin_and_host_validation_blocks_dns_rebinding_and_cswsh() {
+        let local_only = test_state(false, None);
+        let mut h = HeaderMap::new();
+        h.insert(header::HOST, HeaderValue::from_static("127.0.0.1:8080"));
+        h.insert(header::ORIGIN, HeaderValue::from_static("http://127.0.0.1:8080"));
+        assert!(verify_request_origin(&local_only, &h));
+
+        // Cross-site WebSocket / fetch from an external site must be rejected
+        h.insert(header::ORIGIN, HeaderValue::from_static("https://evil.example"));
+        assert!(!verify_request_origin(&local_only, &h));
+
+        // Null origin (sandboxed iframe / file://) must be rejected
+        h.insert(header::ORIGIN, HeaderValue::from_static("null"));
+        assert!(!verify_request_origin(&local_only, &h));
+
+        // DNS rebinding via untrusted Host header must be rejected
+        let mut rebind = HeaderMap::new();
+        rebind.insert(header::HOST, HeaderValue::from_static("rebind.attacker.test:8080"));
+        assert!(!verify_request_origin(&local_only, &rebind));
+
+        // LAN IP rejected when --lan is off, allowed when --lan is on
+        let mut lan = HeaderMap::new();
+        lan.insert(header::HOST, HeaderValue::from_static("192.168.1.42:8080"));
+        lan.insert(header::ORIGIN, HeaderValue::from_static("http://192.168.1.42:8080"));
+        assert!(!verify_request_origin(&local_only, &lan));
+
+        let lan_on = test_state(true, Some("4821"));
+        assert!(verify_request_origin(&lan_on, &lan));
+    }
+
+    #[test]
+    fn pin_verification_requires_exact_match() {
+        let state = test_state(true, Some("4821"));
+        let empty = HeaderMap::new();
+        assert!(!verify_pin(&state, &empty, &AuthQuery::default()));
+        assert!(!verify_pin(&state, &empty, &AuthQuery { pin: Some("4820".to_string()), hud: None }));
+        assert!(verify_pin(&state, &empty, &AuthQuery { pin: Some("4821".to_string()), hud: None }));
+
+        let mut hdrs = HeaderMap::new();
+        hdrs.insert("x-bioscope-pin", HeaderValue::from_static("4821"));
+        assert!(verify_pin(&state, &hdrs, &AuthQuery::default()));
     }
 }
