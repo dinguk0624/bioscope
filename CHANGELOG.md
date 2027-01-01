@@ -2,7 +2,7 @@
 
 All notable changes to BIOScope are documented in this file.
 
-## [Unreleased]
+## [0.3.2] - 2027-01-01
 
 ### Added
 - Unit tests covering OEM BIOS skin detection, Firmware Health Audit grading, demo snapshot contract, boot-next ID validation, Host/Origin validation, and PIN verification.
