@@ -1533,3 +1533,83 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Design Engineering Polish (Emil Kowalski + Vercel Web Interface Guidelines)
+   ========================================================================== */
+html {
+  color-scheme: dark;
+}
+
+html[data-theme="apple-light"] {
+  color-scheme: light;
+}
+
+button,
+.control-btn,
+.bios-btn,
+.modal-btn,
+.modal-option-btn,
+.nav-item {
+  touch-action: manipulation;
+}
+
+.bios-btn,
+.modal-btn,
+.modal-option-btn {
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform 160ms var(--ease);
+}
+
+.bios-btn:active,
+.modal-btn:active,
+.modal-option-btn:active {
+  transform: scale(0.97);
+}
+
+dialog:modal[open] {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+
+@starting-style {
+  dialog:modal[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+dialog:modal[open]::backdrop {
+  opacity: 1;
+  transition: opacity 200ms var(--ease);
+}
+
+@starting-style {
+  dialog:modal[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog:modal[open],
+  dialog:modal[open]::backdrop,
+  .bios-btn,
+  .modal-btn,
+  .modal-option-btn,
+  .control-btn {
+    transition: opacity 150ms ease;
+    transform: none !important;
+  }
+  .post-progress-fill,
+  .side-mem-fill,
+  .hud-mem-fill {
+    transition: none;
+  }
+}
+
