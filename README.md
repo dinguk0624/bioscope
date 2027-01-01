@@ -59,6 +59,23 @@ Checking your BIOS version, verifying Secure Boot or TPM 2.0 for Windows 11 & an
 
 ---
 
+## Auto-Matched OEM BIOS Skins
+
+When `bioscope.exe` scans your Windows PC, it reads your real SMBIOS motherboard vendor & model and automatically switches to the matching BIOS interface (press **`F7`** anytime to override or try other boards in Demo Mode):
+
+| Detected Motherboard / Vendor | Automatic BIOS Skin |
+| :--- | :--- |
+| **MSI** (`Micro-Star`, `PRO H610M-E DDR4`, `MS-7xxx`, `MAG/MPG/MEG`, `Tomahawk`, `Mortar`) | **MSI Click BIOS 5** |
+| **ASUS** (`ASUSTeK`, `ROG`, `TUF`, `Prime`, `ProArt`) | **ASUS UEFI BIOS Utility** |
+| **Gigabyte** (`Gigabyte`, `AORUS`) | **Gigabyte / AORUS UEFI** |
+| **ASRock** (`ASRock`, `Taichi`, `Steel Legend`) | **ASRock UEFI Utility** |
+| **Lenovo** (`ThinkPad`, `ThinkCentre`, `Legion`) | **Lenovo / ThinkPad UEFI** |
+| **Dell** (`Dell`, `Alienware`, `XPS`, `OptiPlex`, `Latitude`) | **Dell / Alienware UEFI** |
+| **HP** (`HP`, `Hewlett-Packard`, `OMEN`, `EliteBook`, `ProBook`) | **HP Computer Setup** |
+| **Other / Manual Override** | **Apple Dark**, **Apple Light**, or **Classic 1998 BIOS** |
+
+---
+
 ## Quick Start (Windows)
 
 > **Platform Support:** Windows 10 & Windows 11 (`x86_64`). Run from an **Administrator** PowerShell terminal for full SMBIOS, UEFI boot order, Secure Boot, TPM 2.0, and `Boot Next` access.

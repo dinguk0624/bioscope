@@ -29,16 +29,16 @@
 
   <!-- Minimal Spec Strip -->
   <g font-family="ui-monospace, 'SF Mono', 'JetBrains Mono', monospace" font-size="12.5" fill="#D4D4D8">
-    <rect x="256" y="264" width="154" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
-    <text x="333" y="284" text-anchor="middle">Single Rust Binary</text>
+    <rect x="216" y="264" width="184" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <text x="308" y="284" text-anchor="middle">Auto-Match OEM BIOS</text>
 
-    <rect x="424" y="264" width="164" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
-    <text x="506" y="284" text-anchor="middle">Live SMBIOS &amp; Hex</text>
+    <rect x="414" y="264" width="174" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <text x="501" y="284" text-anchor="middle">Live SMBIOS &amp; Hex</text>
 
-    <rect x="602" y="264" width="164" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
-    <text x="684" y="284" text-anchor="middle">Health Audit A+–D</text>
+    <rect x="602" y="264" width="184" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <text x="694" y="284" text-anchor="middle">Second Screen HUD</text>
 
-    <rect x="780" y="264" width="164" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
-    <text x="862" y="284" text-anchor="middle">Zero-Risk Sandbox</text>
+    <rect x="800" y="264" width="184" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <text x="892" y="284" text-anchor="middle">Single Rust .exe</text>
   </g>
 </svg>
