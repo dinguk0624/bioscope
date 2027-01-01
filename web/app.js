@@ -357,6 +357,8 @@ const speaker = new BiosSpeaker();
 const savedTheme = localStorage.getItem("bioscope-theme");
 const initialTheme = THEMES.some((t) => t.id === savedTheme) ? savedTheme : "apple-dark";
 
+const urlParams = new URLSearchParams(location.search);
+
 const state = {
   snapshot: null,
   originalSettings: null,
@@ -366,6 +368,8 @@ const state = {
   selectedIndex: 0,
   theme: initialTheme,
   crt: localStorage.getItem("bioscope-crt") === "on",
+  pin: urlParams.get("pin") || sessionStorage.getItem("bioscope-pin") || "",
+  hudMode: urlParams.get("hud") === "1",
   telemetry: null,
   tempHistory: [],
   smbiosFilter: "",
@@ -384,6 +388,7 @@ const postScreen = document.getElementById("post-screen");
 const postLog = document.getElementById("post-log");
 const postProgressFill = document.getElementById("post-progress-fill");
 const biosShell = document.getElementById("bios-shell");
+const hudOverlay = document.getElementById("hud-overlay");
 const panelContent = document.getElementById("panel-content");
 const pageTitle = document.getElementById("page-title");
 const helpTitle = document.getElementById("help-title");
@@ -499,10 +504,20 @@ function updateSourceBadge() {
   }
 }
 
+function apiHeaders(extra = {}) {
+  const headers = { ...extra };
+  if (state.pin) headers["X-BIOScope-Pin"] = state.pin;
+  return headers;
+}
+
 async function fetchSystemSnapshot(refresh = false) {
   const endpoint = refresh ? "/api/refresh" : "/api/system";
   try {
-    const res = await fetch(endpoint, { cache: "no-store" });
+    const res = await fetch(endpoint, { cache: "no-store", headers: apiHeaders() });
+    if (res.status === 401) {
+      openPinModal();
+      return;
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     loadSnapshot(data);
@@ -522,6 +537,8 @@ function loadSnapshot(data) {
 
   document.getElementById("bios-vendor-badge").textContent =
     `${data.baseboard.product} • ${data.bios.vendor} v${data.bios.version} (${data.bios.firmware_type})`;
+  document.getElementById("hud-host").textContent = `${data.hostname} — Telemetry HUD`;
+  document.getElementById("hud-sub").textContent = `${data.cpu.brand} • ${data.baseboard.product}`;
 
   updateSourceBadge();
   updateChangesCounter();
@@ -539,7 +556,8 @@ function connectTelemetryWs() {
   }
 
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
-  const ws = new WebSocket(`${proto}//${location.host}/ws/telemetry`);
+  const pinQuery = state.pin ? `?pin=${encodeURIComponent(state.pin)}` : "";
+  const ws = new WebSocket(`${proto}//${location.host}/ws/telemetry${pinQuery}`);
   state.ws = ws;
 
   ws.onmessage = (event) => {
@@ -616,19 +634,33 @@ function ingestTelemetry(frame) {
   state.tempHistory.push(frame.cpu_temp_c);
   if (state.tempHistory.length > 40) state.tempHistory.shift();
 
+  const sensorLabel = frame.sensor_source || (frame.sensors_simulated ? "Estimated Sensors" : "Live Hardware Sensors");
+  const usedGb = (frame.memory_used_mb / 1024).toFixed(1);
+  const totalGb = (frame.memory_total_mb / 1024).toFixed(1);
+  const pct = frame.memory_total_mb > 0 ? Math.min(100, (frame.memory_used_mb / frame.memory_total_mb) * 100) : 0;
+
   document.getElementById("live-clock").textContent = frame.timestamp;
-  document.getElementById("side-sensor-source").textContent =
-    frame.sensor_source || (frame.sensors_simulated ? "Estimated Sensors" : "Live Hardware Sensors");
+  document.getElementById("side-sensor-source").textContent = sensorLabel;
   document.getElementById("side-cpu-temp").textContent = `${frame.cpu_temp_c.toFixed(1)}°C`;
   document.getElementById("side-cpu-load").textContent = `${frame.cpu_usage_pct.toFixed(0)}%`;
   document.getElementById("side-cpu-fan").textContent = `${frame.cpu_fan_rpm} RPM`;
   document.getElementById("side-vcore").textContent = `${frame.vcore_v.toFixed(2)}V`;
-
-  const usedGb = (frame.memory_used_mb / 1024).toFixed(1);
-  const totalGb = (frame.memory_total_mb / 1024).toFixed(1);
-  const pct = frame.memory_total_mb > 0 ? Math.min(100, (frame.memory_used_mb / frame.memory_total_mb) * 100) : 0;
   document.getElementById("side-mem-text").textContent = `${usedGb} / ${totalGb} GB`;
   document.getElementById("side-mem-fill").style.width = `${pct.toFixed(1)}%`;
+
+  // Update Full-Screen HUD if visible
+  if (state.hudMode) {
+    document.getElementById("hud-clock").textContent = frame.timestamp;
+    document.getElementById("hud-cpu-temp").textContent = `${frame.cpu_temp_c.toFixed(1)}°C`;
+    document.getElementById("hud-cpu-load").textContent = `${frame.cpu_usage_pct.toFixed(0)}%`;
+    document.getElementById("hud-cpu-fan").textContent = `${frame.cpu_fan_rpm} RPM`;
+    document.getElementById("hud-vcore").textContent = `${frame.vcore_v.toFixed(3)} V`;
+    document.getElementById("hud-mem-text").textContent = `${usedGb} / ${totalGb} GB`;
+    document.getElementById("hud-mem-fill").style.width = `${pct.toFixed(1)}%`;
+    document.getElementById("hud-sensor-source").textContent = `Sensors: ${sensorLabel}`;
+    document.getElementById("hud-mb-temp").textContent = `Board: ${frame.motherboard_temp_c.toFixed(1)}°C`;
+    drawSparklineInto(document.getElementById("hud-sparkline"));
+  }
 
   if (state.activeTab === "monitor") {
     updateMonitorLiveDom();
@@ -853,6 +885,7 @@ function buildStructuredListHtml(items) {
         ? `<span class="boot-controls">
              <button type="button" class="boot-mini-btn" data-boot-move="-1" data-boot-idx="${item.bootIndex}" title="Move Up">↑</button>
              <button type="button" class="boot-mini-btn" data-boot-move="1" data-boot-idx="${item.bootIndex}" title="Move Down">↓</button>
+             <button type="button" class="boot-next-btn" data-boot-next="${item.bootIndex}" title="Set one-time next boot to this UEFI entry">Boot Next</button>
            </span>`
         : "";
 
@@ -894,6 +927,13 @@ function bindListInteractions(selectable) {
     const i = Number(row.dataset.rowIndex);
     if (Number.isNaN(i)) return;
     row.addEventListener("click", (e) => {
+      const nextBtn = e.target.closest("[data-boot-next]");
+      if (nextBtn) {
+        e.stopPropagation();
+        const entry = state.bootOrder[Number(nextBtn.dataset.bootNext)];
+        if (entry) openBootNextModal(entry);
+        return;
+      }
       const moveBtn = e.target.closest("[data-boot-move]");
       if (moveBtn) {
         e.stopPropagation();
@@ -2048,8 +2088,288 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+function drawSparklineInto(svg) {
+  if (!svg || state.tempHistory.length < 2) return;
+  const pts = state.tempHistory;
+  const min = Math.min(25, ...pts);
+  const max = Math.max(85, ...pts);
+  const coords = pts
+    .map((v, i) => {
+      const x = (i / (pts.length - 1)) * 400;
+      const y = 92 - ((v - min) / (max - min)) * 84;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+
+  svg.innerHTML = `
+    <line x1="0" y1="25" x2="400" y2="25" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4"/>
+    <line x1="0" y1="55" x2="400" y2="55" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4"/>
+    <line x1="0" y1="85" x2="400" y2="85" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4 4"/>
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />
+  `;
+}
+
+function enterHudMode() {
+  state.hudMode = true;
+  postScreen.classList.add("hidden");
+  biosShell.classList.add("hidden");
+  hudOverlay.classList.remove("hidden");
+  if (state.telemetry) ingestTelemetry(state.telemetry);
+}
+
+function exitHudMode() {
+  state.hudMode = false;
+  hudOverlay.classList.add("hidden");
+  biosShell.classList.remove("hidden");
+  renderCurrentTab();
+}
+
+function openPinModal() {
+  modalTitle.textContent = "Access PIN Required";
+  modalBody.innerHTML = `
+    <p style="margin:0 0 10px;">This BIOScope host is protected with a LAN access PIN.</p>
+    <input id="pin-input" class="bios-input" type="password" inputmode="numeric" placeholder="Enter PIN…" autofocus>
+  `;
+  modalActions.innerHTML = `
+    <button type="submit" value="cancel" class="modal-btn">Cancel</button>
+    <button type="button" id="confirm-pin-btn" class="modal-btn primary">Unlock</button>
+  `;
+  const submitPin = () => {
+    const val = document.getElementById("pin-input")?.value?.trim() || "";
+    if (!val) return;
+    state.pin = val;
+    sessionStorage.setItem("bioscope-pin", val);
+    biosModal.close("pin");
+    fetchSystemSnapshot(false);
+  };
+  document.getElementById("confirm-pin-btn").addEventListener("click", submitPin);
+  document.getElementById("pin-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitPin();
+    }
+  });
+  biosModal.showModal();
+}
+
+function openBootNextModal(entry) {
+  modalTitle.textContent = "Set One-Time Next Boot (Dual-Boot)";
+  modalBody.innerHTML = `
+    <p style="margin:0 0 10px;">Configure UEFI to boot once into <strong>${escapeHtml(entry.label)}</strong> (<code>${escapeHtml(entry.id)}</code>) on the next restart?</p>
+    <p style="margin:0;font-size:12px;">On Windows (Administrator), this executes <code>bcdedit /set {fwbootmgr} bootsequence ${escapeHtml(entry.id)}</code> without permanently altering your default boot order.</p>
+  `;
+  modalActions.innerHTML = `
+    <button type="submit" value="cancel" class="modal-btn" autofocus>Cancel</button>
+    <button type="button" id="confirm-boot-next-btn" class="modal-btn primary">Set Boot Next</button>
+  `;
+
+  document.getElementById("confirm-boot-next-btn").addEventListener("click", async () => {
+    biosModal.close("bootnext");
+    try {
+      const res = await fetch("/api/boot-next", {
+        method: "POST",
+        headers: apiHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ entry_id: entry.id, confirm: true })
+      });
+      const data = await res.json();
+      speaker.confirm();
+      openInfoModal(data.ok ? "Next Boot Configured" : "Boot Next Notice", data.message || "Done.");
+    } catch {
+      openInfoModal(
+        "Standalone Demo Mode",
+        "No local Rust BIOScope agent detected. Run bioscope.exe on Windows as Administrator to set one-time UEFI boot entries."
+      );
+    }
+  });
+
+  biosModal.showModal();
+}
+
+async function openSecondScreenModal() {
+  let info = {
+    lan_enabled: false,
+    lan_url: location.origin,
+    hud_url: `${location.origin}${location.pathname}?hud=1`,
+    pin_required: false,
+    live_agent: false
+  };
+
+  try {
+    const res = await fetch("/api/lan-info", { cache: "no-store" });
+    if (res.ok) {
+      info = { ...(await res.json()), live_agent: true };
+    }
+  } catch {
+    // static demo mode
+  }
+
+  modalTitle.textContent = "Second Screen Telemetry HUD";
+  modalBody.innerHTML = `
+    <p style="margin:0 0 12px;">Monitor live CPU temperature, fan RPM, load, and voltages on your phone or tablet while gaming or benchmarking.</p>
+    <div class="qr-box">
+      ${
+        info.live_agent
+          ? `<img src="/api/qr.svg?hud=1" alt="QR Code for BIOScope Telemetry HUD">`
+          : `<div style="font-size:12px;color:var(--text-secondary);text-align:center;">Run <code>bioscope.exe --lan</code> locally to generate a live LAN QR code for your phone.</div>`
+      }
+      <div class="mono" style="font-size:12px;word-break:break-all;text-align:center;">${escapeHtml(info.hud_url)}</div>
+      <div style="font-size:11.5px;color:var(--text-tertiary);text-align:center;">
+        ${
+          info.lan_enabled
+            ? `LAN mode active${info.pin_required ? " • PIN protected" : ""}`
+            : `Tip: Start with <code>bioscope --lan --pin 1234</code> to expose on your local Wi-Fi.`
+        }
+      </div>
+    </div>
+  `;
+  modalActions.innerHTML = `
+    <button type="submit" value="cancel" class="modal-btn">Close</button>
+    <button type="button" id="open-hud-now-btn" class="modal-btn primary" autofocus>Open HUD Here</button>
+  `;
+
+  document.getElementById("open-hud-now-btn").addEventListener("click", () => {
+    biosModal.close("hud");
+    enterHudMode();
+  });
+
+  biosModal.showModal();
+}
+
+function buildSpecCardSvg(s) {
+  const gpu = s.hardware_devices?.find((d) => d.category === "GPU")?.name || "Integrated / Host Graphics";
+  const memGb = (s.memory.total_mb / 1024).toFixed(1);
+  const memSpd = s.memory.speed_mhz ? ` @ ${s.memory.speed_mhz} MT/s` : "";
+  const grade = s.audit?.grade || "A";
+  const score = s.audit?.score ?? 100;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#09090B"/>
+      <stop offset="100%" stop-color="#151519"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="28" fill="url(#cardBg)"/>
+  <rect x="1.5" y="1.5" width="1197" height="627" rx="26.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
+
+  <text x="64" y="88" fill="#F5F5F7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="38" font-weight="600" letter-spacing="-1">BIOScope</text>
+  <text x="242" y="86" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="18">• ${escapeHtml(s.hostname)} • ${escapeHtml(s.os_name)}</text>
+
+  <rect x="978" y="46" width="158" height="72" rx="16" fill="#18181B" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <text x="1057" y="84" text-anchor="middle" fill="#0A84FF" font-family="-apple-system, sans-serif" font-size="30" font-weight="700">${escapeHtml(grade)}</text>
+  <text x="1057" y="106" text-anchor="middle" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="13">AUDIT ${score}/100</text>
+
+  <rect x="64" y="144" width="1072" height="394" rx="20" fill="#141418" stroke="#FFFFFF" stroke-opacity="0.09"/>
+
+  <text x="98" y="196" fill="#71717A" font-family="-apple-system, sans-serif" font-size="15" font-weight="600">PROCESSOR</text>
+  <text x="98" y="228" fill="#F5F5F7" font-family="-apple-system, sans-serif" font-size="24" font-weight="600">${escapeHtml(s.cpu.brand.slice(0, 56))}</text>
+  <text x="98" y="254" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="15">${s.cpu.physical_cores} Cores / ${s.cpu.logical_threads} Threads • Socket ${escapeHtml(s.cpu.socket)} • ${escapeHtml(s.cpu.architecture)}</text>
+
+  <line x1="98" y1="280" x2="1102" y2="280" stroke="#FFFFFF" stroke-opacity="0.08"/>
+
+  <text x="98" y="320" fill="#71717A" font-family="-apple-system, sans-serif" font-size="15" font-weight="600">MOTHERBOARD &amp; FIRMWARE</text>
+  <text x="98" y="352" fill="#F5F5F7" font-family="-apple-system, sans-serif" font-size="22" font-weight="600">${escapeHtml(`${s.baseboard.manufacturer} ${s.baseboard.product}`.slice(0, 58))}</text>
+  <text x="98" y="378" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="15">${escapeHtml(s.bios.vendor)} v${escapeHtml(s.bios.version)} • ${escapeHtml(s.bios.firmware_type)} • ${escapeHtml(s.bios.release_date)}</text>
+
+  <line x1="98" y1="404" x2="1102" y2="404" stroke="#FFFFFF" stroke-opacity="0.08"/>
+
+  <text x="98" y="444" fill="#71717A" font-family="-apple-system, sans-serif" font-size="15" font-weight="600">MEMORY &amp; GRAPHICS</text>
+  <text x="98" y="476" fill="#F5F5F7" font-family="-apple-system, sans-serif" font-size="22" font-weight="600">${memGb} GB RAM${escapeHtml(memSpd)}  •  ${escapeHtml(gpu.slice(0, 36))}</text>
+  <text x="98" y="506" fill="#30D158" font-family="ui-monospace, monospace" font-size="15">Secure Boot: ${escapeHtml(s.security.secure_boot)}   •   TPM: ${escapeHtml(s.security.tpm_status)}   •   Virt: ${escapeHtml(s.security.virtualization)}</text>
+
+  <text x="64" y="584" fill="#71717A" font-family="ui-monospace, monospace" font-size="14">Generated by BIOScope • github.com/dinguk0624/bioscope</text>
+</svg>`;
+}
+
+function buildSpecMarkdown(s) {
+  const gpu = s.hardware_devices?.find((d) => d.category === "GPU")?.name || "N/A";
+  return [
+    `### BIOScope System Report — \`${s.hostname}\``,
+    `| Component | Details |`,
+    `| :--- | :--- |`,
+    `| **BIOS / Firmware** | ${s.bios.vendor} \`v${s.bios.version}\` (${s.bios.firmware_type}, ${s.bios.release_date}) |`,
+    `| **Motherboard** | ${s.baseboard.manufacturer} ${s.baseboard.product} |`,
+    `| **CPU** | ${s.cpu.brand} (${s.cpu.physical_cores}C/${s.cpu.logical_threads}T, ${s.cpu.socket}) |`,
+    `| **Memory** | ${(s.memory.total_mb / 1024).toFixed(1)} GB${s.memory.speed_mhz ? ` @ ${s.memory.speed_mhz} MT/s` : ""} |`,
+    `| **Graphics** | ${gpu} |`,
+    `| **Security** | Secure Boot: **${s.security.secure_boot}** · TPM: **${s.security.tpm_status}** |`,
+    `| **Health Audit** | **Grade ${s.audit?.grade || "A"} (${s.audit?.score ?? 100}/100)** |`
+  ].join("\n");
+}
+
+function openSpecCardModal() {
+  const s = state.snapshot || DEMO_SNAPSHOT;
+  const svgMarkup = buildSpecCardSvg(s);
+
+  modalTitle.textContent = "Shareable System Spec Card";
+  modalBody.innerHTML = `
+    <p style="margin:0 0 10px;">Export a clean 1200×630 hardware &amp; firmware card for Discord, Reddit, or GitHub.</p>
+    <div class="spec-preview-wrap">${svgMarkup}</div>
+  `;
+  modalActions.innerHTML = `
+    <button type="submit" value="cancel" class="modal-btn">Close</button>
+    <button type="button" id="spec-copy-md-btn" class="modal-btn">Copy Markdown</button>
+    <button type="button" id="spec-dl-svg-btn" class="modal-btn">Download SVG</button>
+    <button type="button" id="spec-dl-png-btn" class="modal-btn primary" autofocus>Download PNG</button>
+  `;
+
+  document.getElementById("spec-copy-md-btn").addEventListener("click", async (e) => {
+    try {
+      await navigator.clipboard.writeText(buildSpecMarkdown(s));
+      e.target.textContent = "Copied!";
+      speaker.confirm();
+      setTimeout(() => {
+        e.target.textContent = "Copy Markdown";
+      }, 1200);
+    } catch {
+      // clipboard unavailable
+    }
+  });
+
+  document.getElementById("spec-dl-svg-btn").addEventListener("click", () => {
+    const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `bioscope-spec-${s.hostname.toLowerCase()}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+    speaker.confirm();
+  });
+
+  document.getElementById("spec-dl-png-btn").addEventListener("click", () => {
+    const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((pngBlob) => {
+        if (!pngBlob) return;
+        const pngUrl = URL.createObjectURL(pngBlob);
+        const a = document.createElement("a");
+        a.href = pngUrl;
+        a.download = `bioscope-spec-${s.hostname.toLowerCase()}.png`;
+        a.click();
+        URL.revokeObjectURL(pngUrl);
+        speaker.confirm();
+      }, "image/png");
+    };
+    img.src = url;
+  });
+
+  biosModal.showModal();
+}
+
 // Wire controls
 postScreen.addEventListener("click", dismissPost);
+document.getElementById("btn-spec-card").addEventListener("click", openSpecCardModal);
+document.getElementById("btn-second-screen").addEventListener("click", openSecondScreenModal);
+document.getElementById("btn-exit-hud").addEventListener("click", exitHudMode);
 document.getElementById("audio-toggle-btn").addEventListener("click", () => {
   speaker.toggle();
   updateAudioButton();
@@ -2087,5 +2407,10 @@ applyTheme(state.theme);
 applyCrt(state.crt);
 updateAudioButton();
 fetchSystemSnapshot(false).finally(() => {
-  runPostSequence();
+  if (state.hudMode) {
+    state.postDismissed = true;
+    enterHudMode();
+  } else {
+    runPostSequence();
+  }
 });

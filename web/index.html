@@ -132,6 +132,12 @@
         </div>
         <div class="header-controls">
           <span id="scan-time-badge" class="meta-chip mono tabular">-- ms</span>
+          <button id="btn-spec-card" type="button" class="control-btn" title="Export shareable Apple-style PNG/SVG Spec Card or Markdown">
+            Spec Card
+          </button>
+          <button id="btn-second-screen" type="button" class="control-btn" title="Open Phone/Tablet Second Screen QR & Telemetry HUD">
+            Second Screen
+          </button>
           <button id="theme-toggle-btn" type="button" class="control-btn" title="Press F7 to cycle appearance (Apple Dark, Apple Light, Classic BIOS)">
             Apple Dark
           </button>
@@ -164,6 +170,55 @@
           <button type="button" class="footer-link" id="btn-save"><kbd>F10</kbd> Save</button>
         </div>
       </footer>
+    </div>
+  </div>
+
+  <!-- Full-Screen Phone / Tablet Second-Screen Telemetry HUD (?hud=1) -->
+  <div id="hud-overlay" class="hud-overlay hidden" aria-label="Live Hardware Telemetry HUD">
+    <div class="hud-topbar">
+      <div>
+        <div class="hud-title" id="hud-host">BIOScope Telemetry HUD</div>
+        <div class="hud-sub" id="hud-sub">Live 1 Hz Hardware Monitor</div>
+      </div>
+      <div class="hud-actions">
+        <span id="hud-clock" class="mono tabular hud-clock">--:--:--</span>
+        <button type="button" id="btn-exit-hud" class="control-btn">Full BIOScope</button>
+      </div>
+    </div>
+    <div class="hud-grid">
+      <div class="hud-card">
+        <span class="hud-label">CPU Temperature</span>
+        <strong id="hud-cpu-temp" class="hud-big mono tabular">--.-°C</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">CPU Load</span>
+        <strong id="hud-cpu-load" class="hud-big mono tabular">--%</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">CPU Fan</span>
+        <strong id="hud-cpu-fan" class="hud-big mono tabular">---- RPM</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Core Voltage</span>
+        <strong id="hud-vcore" class="hud-big mono tabular">-.--- V</strong>
+      </div>
+    </div>
+    <div class="hud-wide-card">
+      <div class="hud-wide-head">
+        <span>Memory Usage</span>
+        <span id="hud-mem-text" class="mono tabular">-- / -- GB</span>
+      </div>
+      <div class="tele-bar-track" style="height:10px;">
+        <div id="hud-mem-fill" class="tele-bar-fill" style="width:0%"></div>
+      </div>
+      <div id="hud-sensor-source" class="hud-source">Sensors: --</div>
+    </div>
+    <div class="hud-wide-card">
+      <div class="hud-wide-head">
+        <span>CPU Thermal Trend (40s)</span>
+        <span id="hud-mb-temp" class="mono tabular">Board: --.-°C</span>
+      </div>
+      <svg id="hud-sparkline" class="sparkline-svg" viewBox="0 0 400 100" preserveAspectRatio="none"></svg>
     </div>
   </div>
 

@@ -1,29 +1,32 @@
 mod collector;
 mod models;
 
-use std::net::SocketAddr;
+use std::net::{SocketAddr, UdpSocket};
 use std::sync::Arc;
 use std::time::Duration;
 
 use axum::{
     Json, Router,
     extract::{
-        State,
+        Query, State,
         ws::{Message, WebSocket, WebSocketUpgrade},
     },
-    http::{StatusCode, header},
+    http::{HeaderMap, StatusCode, header},
     response::{Html, IntoResponse, Response},
     routing::{get, post},
 };
-use clap::Parser;
+use clap::{Parser, Subcommand};
+use qrcode::{QrCode, render::svg};
+use serde::Deserialize;
 use serde_json::json;
 use sysinfo::{Components, System};
 use tokio::sync::Mutex;
 
 use crate::collector::{
-    HardwareSensorProbe, collect_system_snapshot, collect_telemetry, trigger_reboot_to_uefi,
+    HardwareSensorProbe, collect_system_snapshot, collect_telemetry, format_snapshot_markdown,
+    trigger_boot_next, trigger_reboot_to_uefi,
 };
-use crate::models::{RebootRequest, SystemSnapshot};
+use crate::models::{BootNextRequest, RebootRequest, SystemSnapshot};
 
 const INDEX_HTML: &str = include_str!("../web/index.html");
 const STYLES_CSS: &str = include_str!("../web/styles.css");
@@ -33,16 +36,27 @@ const APP_JS: &str = include_str!("../web/app.js");
 #[command(
     name = "bioscope",
     version,
-    about = "Inspect your Windows BIOS/UEFI & hardware in a realistic interactive browser BIOS/UEFI interface."
+    about = "Inspect your Windows/Linux BIOS/UEFI & hardware in an interactive browser interface or from the CLI."
 )]
 struct Cli {
+    #[command(subcommand)]
+    command: Option<Commands>,
+
     /// Port to bind the local HTTP server to
     #[arg(short, long, default_value_t = 8080)]
     port: u16,
 
-    /// Host interface to bind to
+    /// Host interface to bind to (overridden to 0.0.0.0 when --lan is used)
     #[arg(long, default_value = "127.0.0.1")]
     host: String,
+
+    /// Expose on your local Wi-Fi/LAN for Phone/Tablet Second Screen telemetry HUD
+    #[arg(long, default_value_t = false)]
+    lan: bool,
+
+    /// Optional access PIN (4-8 digits) to protect API/WebSocket when --lan is enabled
+    #[arg(long)]
+    pin: Option<String>,
 
     /// Run with realistic demo hardware/BIOS data instead of scanning the host machine
     #[arg(long, default_value_t = false)]
@@ -53,14 +67,61 @@ struct Cli {
     no_open: bool,
 }
 
+#[derive(Subcommand, Debug)]
+enum Commands {
+    /// Scan host BIOS/UEFI & hardware from the terminal without starting the web server
+    Scan {
+        /// Output full JSON snapshot to stdout
+        #[arg(long, default_value_t = false)]
+        json: bool,
+
+        /// Output a ready-to-paste Markdown spec table (for GitHub, Reddit, Discord)
+        #[arg(long, default_value_t = false)]
+        markdown: bool,
+
+        /// Use realistic demo hardware profile
+        #[arg(long, default_value_t = false)]
+        demo: bool,
+    },
+}
+
+#[derive(Debug, Deserialize, Default)]
+struct AuthQuery {
+    pin: Option<String>,
+    hud: Option<u8>,
+}
+
 struct AppState {
     demo_mode: bool,
+    lan_enabled: bool,
+    lan_url: String,
+    pin: Option<String>,
     snapshot: Mutex<SystemSnapshot>,
 }
 
 #[tokio::main]
 async fn main() {
     let cli = Cli::parse();
+
+    if let Some(Commands::Scan {
+        json: as_json,
+        markdown,
+        demo,
+    }) = cli.command
+    {
+        run_cli_scan(as_json, markdown, demo || cli.demo);
+        return;
+    }
+
+    let bind_host = if cli.lan {
+        "0.0.0.0".to_string()
+    } else {
+        cli.host.clone()
+    };
+
+    let lan_ip = detect_lan_ip().unwrap_or_else(|| "127.0.0.1".to_string());
+    let local_url = format!("http://127.0.0.1:{}", cli.port);
+    let lan_url = format!("http://{}:{}", lan_ip, cli.port);
 
     let snapshot = collect_system_snapshot(cli.demo);
     let mode_label = snapshot.source_mode.clone();
@@ -70,6 +131,9 @@ async fn main() {
 
     let state = Arc::new(AppState {
         demo_mode: cli.demo,
+        lan_enabled: cli.lan || bind_host == "0.0.0.0",
+        lan_url: lan_url.clone(),
+        pin: cli.pin.clone(),
         snapshot: Mutex::new(snapshot),
     });
 
@@ -78,27 +142,35 @@ async fn main() {
         .route("/styles.css", get(serve_css))
         .route("/app.js", get(serve_js))
         .route("/api/health", get(api_health))
+        .route("/api/lan-info", get(api_lan_info))
+        .route("/api/qr.svg", get(api_qr_svg))
         .route("/api/system", get(api_system))
         .route("/api/refresh", get(api_refresh))
         .route("/api/reboot-uefi", post(api_reboot_uefi))
+        .route("/api/boot-next", post(api_boot_next))
         .route("/ws/telemetry", get(ws_telemetry))
         .with_state(state);
 
-    let addr: SocketAddr = format!("{}:{}", cli.host, cli.port)
+    let addr: SocketAddr = format!("{}:{}", bind_host, cli.port)
         .parse()
         .expect("Invalid host or port");
 
-    let url = format!("http://{}:{}", cli.host, cli.port);
     println!("====================================================");
-    println!("  BIOScope v{} — Browser BIOS/UEFI Inspector", env!("CARGO_PKG_VERSION"));
-    println!("  Mode      : {} (Scanned {} devices in {} ms)", mode_label.to_uppercase(), hw_count, scan_ms);
+    println!("  BIOScope v{} — Firmware & Hardware Inspector", env!("CARGO_PKG_VERSION"));
+    println!("  Mode      : {} ({} devices in {} ms)", mode_label.to_uppercase(), hw_count, scan_ms);
     println!("  Audit     : Firmware Health Grade {}", audit_grade);
-    println!("  Local URL : {}", url);
-    println!("  Shortcuts : Arrows, Enter, F1, F7 (Theme), F8 (CRT), F10");
+    println!("  Local URL : {}", local_url);
+    if cli.lan || bind_host == "0.0.0.0" {
+        println!("  LAN / HUD : {}?hud=1", lan_url);
+    }
+    if cli.pin.is_some() {
+        println!("  Security  : PIN protection ENABLED");
+    }
+    println!("  Shortcuts : Arrows, Enter, F1, F6 (Audio), F7 (Theme), F8 (CRT), F10");
     println!("====================================================");
 
     if !cli.no_open {
-        let _ = open::that(&url);
+        let _ = open::that(&local_url);
     }
 
     let listener = tokio::net::TcpListener::bind(addr)
@@ -108,6 +180,67 @@ async fn main() {
     axum::serve(listener, app)
         .await
         .expect("BIOScope server exited unexpectedly");
+}
+
+fn run_cli_scan(as_json: bool, markdown: bool, demo: bool) {
+    let snap = collect_system_snapshot(demo);
+    if as_json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&snap).expect("Failed to serialize snapshot")
+        );
+        return;
+    }
+    if markdown {
+        println!("{}", format_snapshot_markdown(&snap));
+        return;
+    }
+
+    println!("BIOScope v{} — CLI Hardware & Firmware Scan", env!("CARGO_PKG_VERSION"));
+    println!("Host       : {} ({})", snap.hostname, snap.os_name);
+    println!("BIOS       : {} v{} ({}, {})", snap.bios.vendor, snap.bios.version, snap.bios.firmware_type, snap.bios.release_date);
+    println!("Baseboard  : {} {}", snap.baseboard.manufacturer, snap.baseboard.product);
+    println!("Processor  : {} ({}C / {}T, Socket {})", snap.cpu.brand, snap.cpu.physical_cores, snap.cpu.logical_threads, snap.cpu.socket);
+    println!("Memory     : {:.1} GB ({} slot(s) reported)", snap.memory.total_mb as f64 / 1024.0, snap.memory.slots.len());
+    println!("Security   : Secure Boot: {} | TPM: {} | Virt: {}", snap.security.secure_boot, snap.security.tpm_status, snap.security.virtualization);
+    println!("Audit      : Grade {} ({}/100) — {}", snap.audit.grade, snap.audit.score, snap.audit.summary);
+    println!("Scanned    : {} devices, {} SMBIOS structures in {} ms", snap.hardware_devices.len(), snap.smbios_tables.len(), snap.scan_duration_ms);
+}
+
+fn detect_lan_ip() -> Option<String> {
+    let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket.connect("8.8.8.8:80").ok()?;
+    let ip = socket.local_addr().ok()?.ip();
+    if ip.is_loopback() {
+        None
+    } else {
+        Some(ip.to_string())
+    }
+}
+
+fn verify_pin(state: &AppState, headers: &HeaderMap, query: &AuthQuery) -> bool {
+    let Some(ref expected) = state.pin else {
+        return true;
+    };
+    if let Some(hdr) = headers.get("x-bioscope-pin").and_then(|v| v.to_str().ok()) {
+        if hdr == expected {
+            return true;
+        }
+    }
+    if let Some(ref qpin) = query.pin {
+        if qpin == expected {
+            return true;
+        }
+    }
+    false
+}
+
+fn unauthorized_response() -> Response {
+    (
+        StatusCode::UNAUTHORIZED,
+        Json(json!({ "ok": false, "error": "PIN required", "pin_required": true })),
+    )
+        .into_response()
 }
 
 async fn serve_index() -> Html<&'static str> {
@@ -141,43 +274,131 @@ async fn api_health(State(state): State<Arc<AppState>>) -> impl IntoResponse {
         "platform": snap.platform,
         "scan_duration_ms": snap.scan_duration_ms,
         "hardware_devices": snap.hardware_devices.len(),
-        "audit_grade": snap.audit.grade
+        "audit_grade": snap.audit.grade,
+        "lan_enabled": state.lan_enabled,
+        "pin_required": state.pin.is_some()
     }))
 }
 
-async fn api_system(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let snap = state.snapshot.lock().await;
-    Json(snap.clone())
+async fn api_lan_info(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    let hud_url = format!("{}?hud=1", state.lan_url);
+    Json(json!({
+        "lan_enabled": state.lan_enabled,
+        "lan_url": state.lan_url,
+        "hud_url": hud_url,
+        "pin_required": state.pin.is_some()
+    }))
 }
 
-async fn api_refresh(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+async fn api_qr_svg(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<AuthQuery>,
+) -> Response {
+    let target = if query.hud.unwrap_or(1) == 1 {
+        format!("{}?hud=1", state.lan_url)
+    } else {
+        state.lan_url.clone()
+    };
+
+    let svg_markup = match QrCode::new(target.as_bytes()) {
+        Ok(code) => code
+            .render::<svg::Color>()
+            .min_dimensions(220, 220)
+            .dark_color(svg::Color("#111114"))
+            .light_color(svg::Color("#ffffff"))
+            .build(),
+        Err(_) => "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"220\" height=\"220\"></svg>".to_string(),
+    };
+
+    (
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "image/svg+xml; charset=utf-8")],
+        svg_markup,
+    )
+        .into_response()
+}
+
+async fn api_system(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<AuthQuery>,
+) -> Response {
+    if !verify_pin(&state, &headers, &query) {
+        return unauthorized_response();
+    }
+    let snap = state.snapshot.lock().await;
+    Json(snap.clone()).into_response()
+}
+
+async fn api_refresh(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<AuthQuery>,
+) -> Response {
+    if !verify_pin(&state, &headers, &query) {
+        return unauthorized_response();
+    }
     let demo = state.demo_mode;
     let fresh = tokio::task::spawn_blocking(move || collect_system_snapshot(demo))
         .await
         .unwrap_or_else(|_| collect_system_snapshot(true));
     let mut snap = state.snapshot.lock().await;
     *snap = fresh.clone();
-    Json(fresh)
+    Json(fresh).into_response()
 }
 
 async fn api_reboot_uefi(
     State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<AuthQuery>,
     Json(payload): Json<RebootRequest>,
-) -> impl IntoResponse {
+) -> Response {
+    if !verify_pin(&state, &headers, &query) {
+        return unauthorized_response();
+    }
     if !payload.confirm {
         return (
             StatusCode::BAD_REQUEST,
             Json(json!({ "ok": false, "message": "Explicit confirmation required." })),
-        );
+        )
+            .into_response();
     }
 
     let (ok, message) = trigger_reboot_to_uefi(state.demo_mode);
-    let status = if ok { StatusCode::OK } else { StatusCode::OK };
-    (status, Json(json!({ "ok": ok, "message": message })))
+    (StatusCode::OK, Json(json!({ "ok": ok, "message": message }))).into_response()
 }
 
-async fn ws_telemetry(ws: WebSocketUpgrade) -> impl IntoResponse {
-    ws.on_upgrade(handle_telemetry_socket)
+async fn api_boot_next(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<AuthQuery>,
+    Json(payload): Json<BootNextRequest>,
+) -> Response {
+    if !verify_pin(&state, &headers, &query) {
+        return unauthorized_response();
+    }
+    if !payload.confirm {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "message": "Explicit confirmation required." })),
+        )
+            .into_response();
+    }
+
+    let (ok, message) = trigger_boot_next(&payload.entry_id, state.demo_mode);
+    (StatusCode::OK, Json(json!({ "ok": ok, "message": message }))).into_response()
+}
+
+async fn ws_telemetry(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<AuthQuery>,
+    ws: WebSocketUpgrade,
+) -> Response {
+    if !verify_pin(&state, &headers, &query) {
+        return unauthorized_response();
+    }
+    ws.on_upgrade(handle_telemetry_socket).into_response()
 }
 
 async fn handle_telemetry_socket(mut socket: WebSocket) {

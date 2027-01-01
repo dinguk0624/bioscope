@@ -180,3 +180,9 @@ pub struct TelemetryFrame {
 pub struct RebootRequest {
     pub confirm: bool,
 }
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct BootNextRequest {
+    pub entry_id: String,
+    pub confirm: bool,
+}

@@ -1,4 +1,4 @@
-name: Build & Release BIOScope
+name: Build & Release BIOScope (Windows)
 
 on:
   push:
@@ -8,36 +8,23 @@ on:
 
 jobs:
   build:
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            bin_name: bioscope.exe
-            asset_name: bioscope-windows-x86_64.exe
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            bin_name: bioscope
-            asset_name: bioscope-linux-x86_64
-
-    runs-on: ${{ matrix.os }}
-
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: x86_64-pc-windows-msvc
 
-      - name: Build release binary
-        run: cargo build --release --target ${{ matrix.target }}
+      - name: Build Windows release binary
+        run: cargo build --release --target x86_64-pc-windows-msvc
 
-      - name: Upload build artifact
+      - name: Upload Windows executable artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.asset_name }}
-          path: target/${{ matrix.target }}/release/${{ matrix.bin_name }}
+          name: bioscope-windows-x86_64.exe
+          path: target/x86_64-pc-windows-msvc/release/bioscope.exe
 
   release:
     needs: build

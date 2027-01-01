@@ -743,6 +743,135 @@ pub fn trigger_reboot_to_uefi(demo_mode: bool) -> (bool, String) {
     }
 }
 
+pub fn trigger_boot_next(entry_id: &str, demo_mode: bool) -> (bool, String) {
+    let trimmed = entry_id.trim();
+    let valid_id = !trimmed.is_empty()
+        && trimmed.len() <= 64
+        && trimmed
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '{' | '}' | '-' | '_'));
+
+    if !valid_id {
+        return (
+            false,
+            "Invalid UEFI boot entry identifier format.".to_string(),
+        );
+    }
+
+    if demo_mode {
+        return (
+            false,
+            format!(
+                "Demo Mode active: Next-boot override simulated. On a live Windows host this runs `bcdedit /set {{fwbootmgr}} bootsequence {}`.",
+                trimmed
+            ),
+        );
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        match std::process::Command::new("bcdedit")
+            .args(["/set", "{fwbootmgr}", "bootsequence", trimmed])
+            .output()
+        {
+            Ok(out) if out.status.success() => (
+                true,
+                format!(
+                    "One-time next boot set to {}. Restart Windows when ready to boot directly into this UEFI entry.",
+                    trimmed
+                ),
+            ),
+            Ok(out) => (
+                false,
+                format!(
+                    "bcdedit failed (Administrator privileges required): {}",
+                    String::from_utf8_lossy(&out.stderr).trim()
+                ),
+            ),
+            Err(e) => (false, format!("Could not invoke bcdedit.exe: {}", e)),
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        (
+            false,
+            format!(
+                "Windows bcdedit is unavailable on this OS. On Linux UEFI systems, use `sudo efibootmgr -n {}`.",
+                trimmed.trim_start_matches("Boot")
+            ),
+        )
+    }
+}
+
+pub fn format_snapshot_markdown(s: &SystemSnapshot) -> String {
+    let populated_dimms: Vec<String> = s
+        .memory
+        .slots
+        .iter()
+        .filter(|sl| sl.populated)
+        .map(|sl| {
+            format!(
+                "{}: {} MB {}{}",
+                sl.locator,
+                sl.size_mb,
+                sl.memory_type,
+                sl.speed_mhz
+                    .map(|spd| format!(" @ {} MT/s", spd))
+                    .unwrap_or_default()
+            )
+        })
+        .collect();
+
+    let gpu = s
+        .hardware_devices
+        .iter()
+        .find(|d| d.category == "GPU")
+        .map(|d| d.name.clone())
+        .unwrap_or_else(|| "N/A".to_string());
+
+    format!(
+        "## BIOScope System & Firmware Report — `{host}`\n\n\
+| Field | Value |\n\
+| :--- | :--- |\n\
+| **Firmware / BIOS** | {vendor} `v{ver}` ({fw}, {date}) |\n\
+| **Motherboard** | {mb_mfg} {mb_prod} |\n\
+| **Processor** | {cpu} ({cores}C / {threads}T, Socket {sock}) |\n\
+| **Memory** | {mem_gb:.1} GB ({dimms}) |\n\
+| **Graphics** | {gpu} |\n\
+| **Security** | Secure Boot: **{sb}** · TPM: **{tpm}** · Virtualization: **{virt}** |\n\
+| **Health Audit** | **Grade {grade} ({score}/100)** — {summary} |\n\
+| **OS / Scan** | {os} · {mode} ({ms} ms) |\n",
+        host = s.hostname,
+        vendor = s.bios.vendor,
+        ver = s.bios.version,
+        fw = s.bios.firmware_type,
+        date = s.bios.release_date,
+        mb_mfg = s.baseboard.manufacturer,
+        mb_prod = s.baseboard.product,
+        cpu = s.cpu.brand,
+        cores = s.cpu.physical_cores,
+        threads = s.cpu.logical_threads,
+        sock = s.cpu.socket,
+        mem_gb = s.memory.total_mb as f64 / 1024.0,
+        dimms = if populated_dimms.is_empty() {
+            "OS Reported".to_string()
+        } else {
+            populated_dimms.join(", ")
+        },
+        gpu = gpu,
+        sb = s.security.secure_boot,
+        tpm = s.security.tpm_status,
+        virt = s.security.virtualization,
+        grade = s.audit.grade,
+        score = s.audit.score,
+        summary = s.audit.summary,
+        os = s.os_name,
+        mode = s.source_mode.to_uppercase(),
+        ms = s.scan_duration_ms
+    )
+}
+
 pub fn collect_telemetry(
     sys: &mut System,
     components: &mut Components,
