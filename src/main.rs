@@ -128,6 +128,7 @@ async fn main() {
     let scan_ms = snapshot.scan_duration_ms;
     let hw_count = snapshot.hardware_devices.len();
     let audit_grade = snapshot.audit.grade.clone();
+    let oem_label = snapshot.detected_oem_label.clone();
 
     let state = Arc::new(AppState {
         demo_mode: cli.demo,
@@ -158,6 +159,7 @@ async fn main() {
     println!("====================================================");
     println!("  BIOScope v{} — Firmware & Hardware Inspector", env!("CARGO_PKG_VERSION"));
     println!("  Mode      : {} ({} devices in {} ms)", mode_label.to_uppercase(), hw_count, scan_ms);
+    println!("  BIOS Skin : {} (Auto-Matched)", oem_label);
     println!("  Audit     : Firmware Health Grade {}", audit_grade);
     println!("  Local URL : {}", local_url);
     if cli.lan || bind_host == "0.0.0.0" {
@@ -166,7 +168,7 @@ async fn main() {
     if cli.pin.is_some() {
         println!("  Security  : PIN protection ENABLED");
     }
-    println!("  Shortcuts : Arrows, Enter, F1, F6 (Audio), F7 (Theme), F8 (CRT), F10");
+    println!("  Shortcuts : Arrows, Enter, F1, F6 (Audio), F7 (BIOS Skin), F8 (CRT), F10");
     println!("====================================================");
 
     if !cli.no_open {
@@ -200,6 +202,7 @@ fn run_cli_scan(as_json: bool, markdown: bool, demo: bool) {
     println!("Host       : {} ({})", snap.hostname, snap.os_name);
     println!("BIOS       : {} v{} ({}, {})", snap.bios.vendor, snap.bios.version, snap.bios.firmware_type, snap.bios.release_date);
     println!("Baseboard  : {} {}", snap.baseboard.manufacturer, snap.baseboard.product);
+    println!("OEM Skin   : {} [{}]", snap.detected_oem_label, snap.detected_oem_theme);
     println!("Processor  : {} ({}C / {}T, Socket {})", snap.cpu.brand, snap.cpu.physical_cores, snap.cpu.logical_threads, snap.cpu.socket);
     println!("Memory     : {:.1} GB ({} slot(s) reported)", snap.memory.total_mb as f64 / 1024.0, snap.memory.slots.len());
     println!("Security   : Secure Boot: {} | TPM: {} | Virt: {}", snap.security.secure_boot, snap.security.tpm_status, snap.security.virtualization);

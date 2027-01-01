@@ -8,6 +8,8 @@ pub struct SystemSnapshot {
     pub hostname: String,
     pub os_name: String,
     pub collected_at: String,
+    pub detected_oem_theme: String, // "msi" | "asus" | "gigabyte" | "asrock" | "thinkpad" | "dell" | "hp" | "classic" | "apple-dark"
+    pub detected_oem_label: String,
     pub bios: BiosInfo,
     pub baseboard: BaseboardInfo,
     pub cpu: CpuInfo,

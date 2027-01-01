@@ -24,9 +24,92 @@ const TAB_TITLES = {
 };
 
 const THEMES = [
+  { id: "auto", label: "Auto (Board BIOS)" },
+  { id: "msi", label: "MSI Click BIOS 5" },
+  { id: "asus", label: "ASUS UEFI" },
+  { id: "gigabyte", label: "Gigabyte AORUS" },
+  { id: "asrock", label: "ASRock UEFI" },
+  { id: "thinkpad", label: "Lenovo ThinkPad" },
+  { id: "dell", label: "Dell UEFI" },
+  { id: "hp", label: "HP Setup" },
   { id: "apple-dark", label: "Apple Dark" },
   { id: "apple-light", label: "Apple Light" },
-  { id: "classic", label: "Classic BIOS" }
+  { id: "classic", label: "Classic 1998 BIOS" }
+];
+
+const DEMO_MOTHERBOARDS = [
+  {
+    name: "MSI PRO H610M-E DDR4",
+    manufacturer: "Micro-Star International Co., Ltd.",
+    product: "PRO H610M-E DDR4 (MS-7D48)",
+    biosVendor: "American Megatrends International, LLC.",
+    biosVersion: "E7D48IMS.A90",
+    releaseDate: "06/18/2026",
+    cpu: "Intel Core i5-12400F 6-Core Processor",
+    socket: "LGA1700",
+    theme: "msi",
+    label: "MSI Click BIOS 5"
+  },
+  {
+    name: "ASUS ROG STRIX X670E-F",
+    manufacturer: "ASUSTeK COMPUTER INC.",
+    product: "ROG STRIX X670E-F GAMING WIFI",
+    biosVendor: "American Megatrends Inc.",
+    biosVersion: "2604 x64",
+    releaseDate: "08/14/2026",
+    cpu: "AMD Ryzen 7 9800X3D 8-Core Processor",
+    socket: "AM5",
+    theme: "asus",
+    label: "ASUS UEFI BIOS Utility"
+  },
+  {
+    name: "Gigabyte B650 AORUS ELITE",
+    manufacturer: "Gigabyte Technology Co., Ltd.",
+    product: "B650 AORUS ELITE AX",
+    biosVendor: "American Megatrends International, LLC.",
+    biosVersion: "F32c",
+    releaseDate: "07/02/2026",
+    cpu: "AMD Ryzen 5 7600X 6-Core Processor",
+    socket: "AM5",
+    theme: "gigabyte",
+    label: "Gigabyte / AORUS UEFI"
+  },
+  {
+    name: "ASRock B550 Steel Legend",
+    manufacturer: "ASRock",
+    product: "B550 Steel Legend",
+    biosVendor: "American Megatrends Inc.",
+    biosVersion: "P3.40",
+    releaseDate: "05/10/2026",
+    cpu: "AMD Ryzen 7 5800X3D 8-Core Processor",
+    socket: "AM4",
+    theme: "asrock",
+    label: "ASRock UEFI Utility"
+  },
+  {
+    name: "Lenovo ThinkPad X1 Carbon",
+    manufacturer: "LENOVO",
+    product: "21HM002GUS (ThinkPad X1 Carbon Gen 11)",
+    biosVendor: "LENOVO",
+    biosVersion: "N3XET55W (1.30)",
+    releaseDate: "04/22/2026",
+    cpu: "Intel Core i7-1365U 10-Core Processor",
+    socket: "BGA1744",
+    theme: "thinkpad",
+    label: "Lenovo / ThinkPad UEFI"
+  },
+  {
+    name: "Dell XPS 8960",
+    manufacturer: "Dell Inc.",
+    product: "0KV3RP (XPS 8960)",
+    biosVendor: "Dell Inc.",
+    biosVersion: "2.14.0",
+    releaseDate: "03/15/2026",
+    cpu: "Intel Core i7-14700K 20-Core Processor",
+    socket: "LGA1700",
+    theme: "dell",
+    label: "Dell / Alienware UEFI"
+  }
 ];
 
 const FAN_PRESETS = {
@@ -76,6 +159,8 @@ const DEMO_SNAPSHOT = {
   hostname: "WORKSTATION-PRO",
   os_name: "Windows 11 Pro 24H2",
   collected_at: new Date().toISOString(),
+  detected_oem_theme: "asus",
+  detected_oem_label: "ASUS UEFI BIOS Utility",
   bios: {
     vendor: "American Megatrends Inc.",
     version: "2604 x64",
@@ -354,8 +439,8 @@ class BiosSpeaker {
 
 const speaker = new BiosSpeaker();
 
-const savedTheme = localStorage.getItem("bioscope-theme");
-const initialTheme = THEMES.some((t) => t.id === savedTheme) ? savedTheme : "apple-dark";
+const savedThemePref = localStorage.getItem("bioscope-theme");
+const initialThemePref = THEMES.some((t) => t.id === savedThemePref) ? savedThemePref : "auto";
 
 const urlParams = new URLSearchParams(location.search);
 
@@ -366,7 +451,8 @@ const state = {
   bootOrder: [],
   activeTab: "main",
   selectedIndex: 0,
-  theme: initialTheme,
+  themePref: initialThemePref,
+  theme: initialThemePref === "auto" ? "apple-dark" : initialThemePref,
   crt: localStorage.getItem("bioscope-crt") === "on",
   pin: urlParams.get("pin") || sessionStorage.getItem("bioscope-pin") || "",
   hudMode: urlParams.get("hud") === "1",
@@ -418,14 +504,26 @@ biosModal.addEventListener("close", () => {
 });
 
 // ==========================================================================
-// Theme, CRT, Audio Controls
+// Theme (Auto-Match Motherboard OEM BIOS), CRT, Audio Controls
 // ==========================================================================
-function applyTheme(themeId) {
-  const entry = THEMES.find((x) => x.id === themeId) || THEMES[0];
-  state.theme = entry.id;
-  document.documentElement.setAttribute("data-theme", entry.id);
-  localStorage.setItem("bioscope-theme", entry.id);
-  document.getElementById("theme-toggle-btn").textContent = entry.label;
+function resolveEffectiveTheme(pref) {
+  if (pref !== "auto") return pref;
+  const detected = state.snapshot?.detected_oem_theme;
+  if (detected && THEMES.some((x) => x.id === detected)) return detected;
+  return "apple-dark";
+}
+
+function applyTheme(themePref) {
+  state.themePref = THEMES.some((x) => x.id === themePref) ? themePref : "auto";
+  const resolved = resolveEffectiveTheme(state.themePref);
+  state.theme = resolved;
+  document.documentElement.setAttribute("data-theme", resolved);
+  localStorage.setItem("bioscope-theme", state.themePref);
+
+  const entry = THEMES.find((x) => x.id === resolved) || THEMES[1];
+  const btn = document.getElementById("theme-toggle-btn");
+  btn.textContent = state.themePref === "auto" ? `Auto: ${entry.label}` : entry.label;
+
   if (state.activeTab === "monitor") {
     drawTempSparkline();
     drawFanCurveSvg();
@@ -433,10 +531,74 @@ function applyTheme(themeId) {
 }
 
 function cycleTheme() {
-  const idx = THEMES.findIndex((x) => x.id === state.theme);
-  const next = THEMES[(idx + 1) % THEMES.length];
-  applyTheme(next.id);
-  speaker.tick();
+  openThemePickerModal();
+}
+
+function openThemePickerModal() {
+  const detectedLabel = state.snapshot?.detected_oem_label || "BIOScope Modern";
+  const isDemo = !state.snapshot || state.snapshot.source_mode === "demo";
+
+  modalTitle.textContent = "Motherboard BIOS Appearance";
+  modalBody.innerHTML = `
+    <p style="margin:0 0 10px;">
+      <strong>Auto (Match Motherboard)</strong> automatically adapts the interface to your real scanned board (e.g. MSI Click BIOS 5 on an <code>H610M-E DDR4</code>, ASUS UEFI on ROG/TUF, Gigabyte AORUS, ASRock, ThinkPad, Dell, HP).
+    </p>
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+      Detected on this machine: <strong>${escapeHtml(detectedLabel)}</strong>
+    </div>
+    <div class="modal-option-list">
+      ${THEMES.map((item) => {
+        const active = state.themePref === item.id;
+        const extra = item.id === "auto" ? ` — ${detectedLabel}` : "";
+        return `<button type="button" class="modal-option-btn ${active ? "active" : ""}" data-theme-id="${item.id}">
+          ${escapeHtml(item.label + extra)}
+        </button>`;
+      }).join("")}
+    </div>
+    ${
+      isDemo
+        ? `
+      <div class="section-heading" style="margin-top:16px;">Try Another Motherboard (Demo Mode)</div>
+      <div class="preset-row" style="width:100%;padding:6px;">
+        ${DEMO_MOTHERBOARDS.map(
+          (mb, idx) => `<button type="button" class="bios-btn" data-demo-mb="${idx}">${escapeHtml(mb.name)}</button>`
+        ).join("")}
+      </div>`
+        : ""
+    }
+  `;
+  modalActions.innerHTML = `<button type="submit" value="close" class="modal-btn primary">Done</button>`;
+
+  modalBody.querySelectorAll("[data-theme-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyTheme(btn.dataset.themeId);
+      speaker.confirm();
+      biosModal.close("theme");
+    });
+  });
+
+  modalBody.querySelectorAll("[data-demo-mb]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mb = DEMO_MOTHERBOARDS[Number(btn.dataset.demoMb)];
+      if (!mb) return;
+      const sim = structuredClone(DEMO_SNAPSHOT);
+      sim.baseboard.manufacturer = mb.manufacturer;
+      sim.baseboard.product = mb.product;
+      sim.bios.vendor = mb.biosVendor;
+      sim.bios.version = mb.biosVersion;
+      sim.bios.release_date = mb.releaseDate;
+      sim.cpu.brand = mb.cpu;
+      sim.cpu.socket = mb.socket;
+      sim.detected_oem_theme = mb.theme;
+      sim.detected_oem_label = mb.label;
+      state.themePref = "auto";
+      loadSnapshot(sim);
+      speaker.confirm();
+      biosModal.close("demo-mb");
+    });
+  });
+
+  biosModal.showModal();
 }
 
 function applyCrt(enabled) {
@@ -540,6 +702,7 @@ function loadSnapshot(data) {
   document.getElementById("hud-host").textContent = `${data.hostname} — Telemetry HUD`;
   document.getElementById("hud-sub").textContent = `${data.cpu.brand} • ${data.baseboard.product}`;
 
+  applyTheme(state.themePref);
   updateSourceBadge();
   updateChangesCounter();
   renderCurrentTab();
@@ -2403,7 +2566,7 @@ function escapeHtml(str) {
 }
 
 // Boot!
-applyTheme(state.theme);
+applyTheme(state.themePref);
 applyCrt(state.crt);
 updateAudioButton();
 fetchSystemSnapshot(false).finally(() => {

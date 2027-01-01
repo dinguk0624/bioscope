@@ -102,6 +102,222 @@ html[data-theme="classic"] {
   --radius-lg: 0px;
 }
 
+/* 4. MSI Click BIOS 5 (PRO H610M-E DDR4, MAG/MPG/MEG) */
+html[data-theme="msi"] {
+  --bg-canvas: #0b0c0f;
+  --bg-sidebar: rgba(18, 20, 25, 0.92);
+  --bg-header: rgba(15, 16, 20, 0.9);
+  --bg-surface: #15171d;
+  --bg-surface-hover: #1e212a;
+  --bg-surface-elevated: #232732;
+  --bg-input: #111318;
+  --bg-pill: rgba(255, 255, 255, 0.08);
+  --bg-selected: rgba(225, 29, 72, 0.18);
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --accent: #e11d48;
+  --accent-hover: #f43f5e;
+  --accent-contrast: #ffffff;
+  --status-ok: #22c55e;
+  --status-warn: #f59e0b;
+  --status-fail: #ef4444;
+  --border-hairline: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(225, 29, 72, 0.5);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(225, 29, 72, 0.35);
+  --font-active: var(--font-sans);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+/* 5. ASUS UEFI BIOS Utility (ROG / TUF / Prime) */
+html[data-theme="asus"] {
+  --bg-canvas: #0b0e14;
+  --bg-sidebar: rgba(17, 21, 30, 0.9);
+  --bg-header: rgba(13, 17, 24, 0.88);
+  --bg-surface: #141923;
+  --bg-surface-hover: #1c2332;
+  --bg-surface-elevated: #222a3b;
+  --bg-input: #10141d;
+  --bg-pill: rgba(255, 255, 255, 0.08);
+  --bg-selected: rgba(245, 158, 11, 0.18);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-contrast: #0b0e14;
+  --status-ok: #34d399;
+  --status-warn: #fbbf24;
+  --status-fail: #f87171;
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(245, 158, 11, 0.45);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(245, 158, 11, 0.3);
+  --font-active: var(--font-sans);
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+}
+
+/* 6. Gigabyte / AORUS UEFI */
+html[data-theme="gigabyte"] {
+  --bg-canvas: #0d0f12;
+  --bg-sidebar: rgba(20, 22, 27, 0.92);
+  --bg-header: rgba(16, 18, 22, 0.9);
+  --bg-surface: #171a20;
+  --bg-surface-hover: #21252e;
+  --bg-surface-elevated: #282d38;
+  --bg-input: #12151a;
+  --bg-pill: rgba(255, 255, 255, 0.08);
+  --bg-selected: rgba(255, 107, 0, 0.18);
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-tertiary: #6b7280;
+  --accent: #ff6b00;
+  --accent-hover: #ff8533;
+  --accent-contrast: #ffffff;
+  --status-ok: #22c55e;
+  --status-warn: #facc15;
+  --status-fail: #ef4444;
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 107, 0, 0.48);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 107, 0, 0.35);
+  --font-active: var(--font-sans);
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --radius-lg: 9px;
+}
+
+/* 7. ASRock UEFI Utility */
+html[data-theme="asrock"] {
+  --bg-canvas: #07101d;
+  --bg-sidebar: rgba(11, 22, 38, 0.92);
+  --bg-header: rgba(9, 18, 32, 0.9);
+  --bg-surface: #0f1d32;
+  --bg-surface-hover: #162946;
+  --bg-surface-elevated: #1c3354;
+  --bg-input: #0a1525;
+  --bg-pill: rgba(255, 255, 255, 0.08);
+  --bg-selected: rgba(6, 182, 212, 0.18);
+  --text-primary: #f0f9ff;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --accent: #06b6d4;
+  --accent-hover: #22d3ee;
+  --accent-contrast: #06131f;
+  --status-ok: #34d399;
+  --status-warn: #fbbf24;
+  --status-fail: #f87171;
+  --border-hairline: rgba(148, 163, 184, 0.15);
+  --border-strong: rgba(6, 182, 212, 0.48);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(6, 182, 212, 0.35);
+  --font-active: var(--font-sans);
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --radius-lg: 9px;
+}
+
+/* 8. Lenovo / ThinkPad UEFI */
+html[data-theme="thinkpad"] {
+  --bg-canvas: #e4e4e7;
+  --bg-sidebar: #18181b;
+  --bg-header: #f4f4f5;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f4f4f5;
+  --bg-surface-elevated: #e4e4e7;
+  --bg-input: #ffffff;
+  --bg-pill: rgba(0, 0, 0, 0.07);
+  --bg-selected: rgba(220, 38, 38, 0.12);
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-tertiary: #71717a;
+  --accent: #dc2626;
+  --accent-hover: #ef4444;
+  --accent-contrast: #ffffff;
+  --status-ok: #15803d;
+  --status-warn: #b45309;
+  --status-fail: #b91c1c;
+  --border-hairline: rgba(0, 0, 0, 0.12);
+  --border-strong: rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.28);
+  --font-active: var(--font-mono);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+}
+
+html[data-theme="thinkpad"] .app-sidebar,
+html[data-theme="thinkpad"] .app-sidebar .bios-tab,
+html[data-theme="thinkpad"] .app-sidebar .brand-name {
+  color: #f4f4f5;
+}
+
+/* 9. Dell / Alienware UEFI */
+html[data-theme="dell"] {
+  --bg-canvas: #f1f5f9;
+  --bg-sidebar: #e2e8f0;
+  --bg-header: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f8fafc;
+  --bg-surface-elevated: #e2e8f0;
+  --bg-input: #ffffff;
+  --bg-pill: rgba(0, 0, 0, 0.06);
+  --bg-selected: rgba(0, 125, 184, 0.14);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --accent: #007db8;
+  --accent-hover: #0284c7;
+  --accent-contrast: #ffffff;
+  --status-ok: #15803d;
+  --status-warn: #b45309;
+  --status-fail: #dc2626;
+  --border-hairline: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(0, 125, 184, 0.4);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.2);
+  --font-active: var(--font-sans);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+}
+
+/* 10. HP Computer Setup */
+html[data-theme="hp"] {
+  --bg-canvas: #0b1320;
+  --bg-sidebar: rgba(14, 24, 40, 0.92);
+  --bg-header: rgba(12, 21, 35, 0.9);
+  --bg-surface: #132033;
+  --bg-surface-hover: #1b2c45;
+  --bg-surface-elevated: #223654;
+  --bg-input: #0e1929;
+  --bg-pill: rgba(255, 255, 255, 0.08);
+  --bg-selected: rgba(0, 150, 214, 0.2);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --accent: #0096d6;
+  --accent-hover: #38bdf8;
+  --accent-contrast: #ffffff;
+  --status-ok: #34d399;
+  --status-warn: #fbbf24;
+  --status-fail: #f87171;
+  --border-hairline: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(0, 150, 214, 0.45);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.42);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78);
+  --font-active: var(--font-sans);
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+}
+
 *,
 *::before,
 *::after {

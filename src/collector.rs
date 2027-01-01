@@ -308,6 +308,8 @@ pub fn collect_system_snapshot(force_demo: bool) -> SystemSnapshot {
         numlock_state: "On".to_string(),
     };
 
+    let (detected_oem_theme, detected_oem_label) = detect_oem_bios_theme(&baseboard, &bios);
+
     SystemSnapshot {
         source_mode,
         scan_duration_ms: started.elapsed().as_millis().max(1) as u64,
@@ -315,6 +317,8 @@ pub fn collect_system_snapshot(force_demo: bool) -> SystemSnapshot {
         hostname,
         os_name,
         collected_at: Utc::now().to_rfc3339(),
+        detected_oem_theme,
+        detected_oem_label,
         bios,
         baseboard,
         cpu,
@@ -327,6 +331,97 @@ pub fn collect_system_snapshot(force_demo: bool) -> SystemSnapshot {
         smbios_tables,
         settings,
     }
+}
+
+pub fn detect_oem_bios_theme(baseboard: &BaseboardInfo, bios: &BiosInfo) -> (String, String) {
+    let combined = format!(
+        "{} {} {}",
+        baseboard.manufacturer, baseboard.product, bios.vendor
+    )
+    .to_lowercase();
+
+    // MSI (e.g. Micro-Star International, PRO H610M-E DDR4, MAG/MPG/MEG, Tomahawk, Mortar)
+    if combined.contains("micro-star")
+        || combined.contains("msi")
+        || combined.contains("h610m-e")
+        || combined.contains("pro h610")
+        || combined.contains("pro b660")
+        || combined.contains("pro b760")
+        || combined.contains("pro z690")
+        || combined.contains("pro z790")
+        || combined.contains("tomahawk")
+        || combined.contains("mortar")
+        || combined.contains("bazooka")
+        || combined.contains("ms-7")
+    {
+        return ("msi".to_string(), "MSI Click BIOS 5".to_string());
+    }
+
+    // ASUS / ROG / TUF / Prime
+    if combined.contains("asus")
+        || combined.contains("rog ")
+        || combined.contains("strix")
+        || combined.contains("tuf ")
+        || combined.contains("prime ")
+        || combined.contains("proart")
+    {
+        return ("asus".to_string(), "ASUS UEFI BIOS Utility".to_string());
+    }
+
+    // Gigabyte / AORUS
+    if combined.contains("gigabyte") || combined.contains("aorus") {
+        return ("gigabyte".to_string(), "Gigabyte / AORUS UEFI".to_string());
+    }
+
+    // ASRock
+    if combined.contains("asrock")
+        || combined.contains("taichi")
+        || combined.contains("steel legend")
+    {
+        return ("asrock".to_string(), "ASRock UEFI Utility".to_string());
+    }
+
+    // Lenovo / ThinkPad
+    if combined.contains("lenovo")
+        || combined.contains("thinkpad")
+        || combined.contains("thinkcentre")
+        || combined.contains("legion")
+    {
+        return ("thinkpad".to_string(), "Lenovo / ThinkPad UEFI".to_string());
+    }
+
+    // Dell / Alienware
+    if combined.contains("dell")
+        || combined.contains("alienware")
+        || combined.contains("optiplex")
+        || combined.contains("latitude")
+    {
+        return ("dell".to_string(), "Dell / Alienware UEFI".to_string());
+    }
+
+    // HP / OMEN / Compaq
+    if combined.contains("hewlett")
+        || combined.contains("hp ")
+        || combined.starts_with("hp")
+        || combined.contains("omen")
+        || combined.contains("elitebook")
+        || combined.contains("probook")
+    {
+        return ("hp".to_string(), "HP Computer Setup".to_string());
+    }
+
+    // Legacy / VM firmware fallback
+    if combined.contains("seabios")
+        || combined.contains("award")
+        || combined.contains("phoenix")
+        || combined.contains("qemu")
+        || combined.contains("virtualbox")
+        || combined.contains("vmware")
+    {
+        return ("classic".to_string(), "Classic AMI / Award BIOS".to_string());
+    }
+
+    ("apple-dark".to_string(), "BIOScope Modern (Auto)".to_string())
 }
 
 pub fn build_firmware_audit(
@@ -1613,6 +1708,15 @@ pub fn build_demo_snapshot() -> SystemSnapshot {
 
     let audit = build_firmware_audit(&bios, &memory, &security, true);
 
+    let baseboard = BaseboardInfo {
+        manufacturer: "ASUSTeK COMPUTER INC.".to_string(),
+        product: "ROG STRIX X670E-F GAMING WIFI".to_string(),
+        version: "Rev 1.xx".to_string(),
+        serial_number: "240981274001928".to_string(),
+        chassis_type: "Desktop".to_string(),
+    };
+    let (detected_oem_theme, detected_oem_label) = detect_oem_bios_theme(&baseboard, &bios);
+
     SystemSnapshot {
         source_mode: "demo".to_string(),
         scan_duration_ms: 18,
@@ -1620,14 +1724,10 @@ pub fn build_demo_snapshot() -> SystemSnapshot {
         hostname: "DESKTOP-ROG-LAB".to_string(),
         os_name: "Windows 11 Pro 24H2".to_string(),
         collected_at: Utc::now().to_rfc3339(),
+        detected_oem_theme,
+        detected_oem_label,
         bios,
-        baseboard: BaseboardInfo {
-            manufacturer: "ASUSTeK COMPUTER INC.".to_string(),
-            product: "ROG STRIX X670E-F GAMING WIFI".to_string(),
-            version: "Rev 1.xx".to_string(),
-            serial_number: "240981274001928".to_string(),
-            chassis_type: "Desktop".to_string(),
-        },
+        baseboard,
         cpu: CpuInfo {
             brand: "AMD Ryzen 7 9800X3D 8-Core Processor".to_string(),
             vendor: "AuthenticAMD".to_string(),

@@ -45,6 +45,7 @@ Checking your BIOS version, verifying Secure Boot or TPM 2.0 for Windows 11 & an
 
 | Module | What It Scans & Does on Windows |
 | :--- | :--- |
+| **Auto-Match OEM BIOS** | Automatically scans your motherboard manufacturer & model (e.g. **MSI PRO H610M-E DDR4** → **MSI Click BIOS 5**, **ASUS** → **ASUS UEFI**, **Gigabyte/AORUS**, **ASRock**, **ThinkPad**, **Dell**, **HP**) and adapts the interface automatically—plus manual `F7` picker. |
 | **System & BIOS** | Reads live SMBIOS Type 0–17 tables via Windows `GetSystemFirmwareTable`: BIOS vendor, version, release date, UEFI/Legacy mode, motherboard model, CPU socket, and every populated or empty RAM DIMM slot. |
 | **Health Audit** | Computes an automated **A+ to D** firmware readiness score across UEFI architecture, Windows 11 & Anti-Cheat readiness (Secure Boot + TPM 2.0), CPU virtualization (`SVM`/`VT-x`), RAM dual-channel/XMP speed, and BIOS age. |
 | **Board Explorer** | Interactive hardware schematic highlighting your CPU socket, DIMM banks, M.2 NVMe drives, PCIe x16 GPU (`Win32_VideoController`), Rear I/O network/audio adapters, and SPI BIOS chip. |
